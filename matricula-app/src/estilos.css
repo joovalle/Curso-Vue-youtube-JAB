@@ -1,0 +1,58 @@
+:root { --azul:#1f4e8c; --borde:#c9ced6; --fondo:#f3f5f8; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, Segoe UI, Roboto, sans-serif; background:var(--fondo); color:#1b1f24; }
+.grow { flex:1 }
+.muted { color:#6b7280; font-size:.85rem }
+.error { color:#b42318; margin:.4rem 0 }
+.caja { max-width:380px; margin:10vh auto; background:#fff; padding:1.6rem; border-radius:10px; box-shadow:0 2px 12px #0001; display:flex; flex-direction:column; gap:.8rem }
+.caja.ancha { max-width:860px; margin:1.5rem auto }
+.caja.aviso { max-width:560px }
+.login h1 { margin:0; font-size:1.4rem }
+label { display:flex; flex-direction:column; gap:.25rem; font-size:.85rem }
+input, select { font:inherit; padding:.5rem .6rem; border:1px solid var(--borde); border-radius:6px; background:#fff; width:100%; }
+input:focus, select:focus { outline:2px solid var(--azul); outline-offset:-1px }
+.btn { background:var(--azul); color:#fff; border:0; padding:.55rem 1rem; border-radius:6px; cursor:pointer; font:inherit; white-space:nowrap }
+.btn.sec { background:#e6eaf0; color:#1b1f24 }
+.btn:disabled { opacity:.6 }
+.fila { display:flex; gap:.6rem }
+.barra { display:flex; align-items:center; gap:.8rem; padding:.6rem 1rem; background:#fff; border-bottom:1px solid var(--borde) }
+.usuario { font-size:.85rem; color:#555 }
+.tabla { width:100%; border-collapse:collapse; font-size:.9rem }
+.tabla th, .tabla td { text-align:left; padding:.5rem; border-bottom:1px solid #e5e7eb }
+.tabla tbody tr { cursor:pointer } .tabla tbody tr:hover { background:#eef3fa }
+.hoja-wrap { max-width:900px; margin:1rem auto; padding:0 .5rem }
+.herramientas { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; margin-bottom:.8rem }
+.estado { font-size:.85rem; padding:.2rem .6rem; border-radius:99px; background:#e6eaf0 }
+.estado.guardado { background:#dcfce7; color:#14532d } .estado.error { background:#fee2e2; color:#7f1d1d }
+.otros { font-size:.85rem; color:#92400e; background:#fef3c7; padding:.2rem .6rem; border-radius:99px }
+.hoja { background:#fff; padding:1.5rem; border-radius:8px; box-shadow:0 2px 12px #0001 }
+.titulo-ficha { text-align:center; font-size:1.25rem; margin:0 0 1rem }
+.hoja h2 { font-size:.95rem; background:#e6eaf0; padding:.3rem .5rem; margin:1.2rem 0 .6rem }
+.hoja h3 { font-size:.85rem; margin:.6rem 0 .3rem; color:var(--azul) }
+.grid { display:grid; grid-template-columns:repeat(12,1fr); gap:.5rem .7rem }
+.grid.cab { grid-template-columns:repeat(4,1fr) }
+.campo { grid-column:span 12; font-weight:600; font-size:.72rem; text-transform:uppercase; color:#444 }
+.campo input, .campo select { font-weight:400; text-transform:none; font-size:.9rem }
+.s2{grid-column:span 2}.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.campo.nuevo input, .campo.nuevo select { background:#fef9c3; transition:background 1s }
+.obs { font-size:.8rem; margin-top:1.2rem }
+.firmas { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; margin-top:2.5rem; text-align:center; font-size:.7rem; font-weight:700 }
+.linea { border-bottom:1px solid #000; height:1.6rem; margin-bottom:.2rem }
+.atiende { margin-top:1.2rem }
+.rut-pie { display:none }
+@media (max-width:640px) { .grid > .campo { grid-column:span 12 !important } .grid.cab { grid-template-columns:1fr 1fr } .firmas { grid-template-columns:1fr } }
+@media print {
+  @page { size:A4; margin:10mm }
+  body { background:#fff; font-size:10px }
+  .no-print { display:none !important }
+  .hoja-wrap { max-width:none; margin:0; padding:0 }
+  .hoja { box-shadow:none; padding:0 }
+  .hoja h2 { margin:.6rem 0 .3rem; padding:.15rem .4rem; -webkit-print-color-adjust:exact; print-color-adjust:exact }
+  .grid { gap:.2rem .4rem }
+  .campo { font-size:7px }
+  input, select { border:0; border-bottom:1px solid #777; border-radius:0; padding:.1rem .2rem; font-size:10px; appearance:none; -webkit-appearance:none; background:none !important }
+  .campo.nuevo input { background:none }
+  .titulo-ficha { font-size:14px; margin-bottom:.5rem }
+  .firmas { margin-top:1.5rem } .rut-pie { display:block; font-size:8px; color:#666; text-align:right }
+  .obs { font-size:8px }
+}
