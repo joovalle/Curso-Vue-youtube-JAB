@@ -10,6 +10,8 @@ const emit = defineEmits(['cerrar'])
 const datos = reactive({})
 const sucios = new Set()
 const remotoReciente = reactive({}) // campos recién cambiados por otra persona
+const listo = ref(false)
+const detalleError = ref('')
 const estado = ref('cargando') // cargando | guardado | pendiente | guardando | error
 const existe = ref(false)
 const otros = ref([])
@@ -29,7 +31,9 @@ function aplicarRemoto(remoto, resaltar) {
 
 async function cargar() {
   const { data, error } = await supabase.from('fichas').select('*').eq('rut', props.rut).maybeSingle()
-  if (error) { estado.value = 'error'; return }
+  if (error) { estado.value = 'error'; detalleError.value = `${error.message}${error.code ? ` (${error.code})` : ''}`; return }
+  detalleError.value = ''
+  listo.value = true
   if (data) {
     existe.value = true
     meta.value = data
@@ -82,6 +86,7 @@ async function guardar() {
   enVuelo = false
   if (error) {
     claves.forEach((k) => sucios.add(k))
+    detalleError.value = `${error.message}${error.code ? ` (${error.code})` : ''}`
     estado.value = 'error'
     timer = setTimeout(guardar, 4000)
     return
@@ -122,13 +127,14 @@ async function volver() {
 onMounted(() => { cargar(); window.addEventListener('beforeunload', antesDeCerrar) })
 onUnmounted(() => {
   clearTimeout(timer)
+  if (sucios.size && listo.value) guardar() // no perder cambios si se navega con el menú lateral
   window.removeEventListener('beforeunload', antesDeCerrar)
   if (canal) supabase.removeChannel(canal)
 })
 
 const textoEstado = {
   cargando: 'Cargando…', guardado: '✓ Guardado', pendiente: 'Cambios sin guardar…',
-  guardando: 'Guardando…', error: '⚠ Error al guardar, reintentando…',
+  guardando: 'Guardando…', error: '⚠ Problema al guardar o conectar',
 }
 const fechaHora = (s) => (s ? new Date(s).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' }) : '')
 </script>
@@ -145,7 +151,11 @@ const fechaHora = (s) => (s ? new Date(s).toLocaleString('es-CL', { dateStyle: '
       <button class="btn" @click="imprimir">🖨 Imprimir / PDF</button>
     </div>
 
-    <article v-if="estado !== 'cargando'" class="hoja">
+    <div v-if="detalleError" class="caja-error no-print">
+      <b>{{ listo ? 'No se pudo guardar.' : 'No se pudo abrir la ficha.' }}</b> Detalle técnico: <code>{{ detalleError }}</code>
+      <button v-if="!listo" class="btn" @click="cargar">Reintentar</button>
+    </div>
+    <article v-if="listo" class="hoja">
       <header class="encabezado">
         <img src="/logo.png" alt="Escudo del liceo" class="logo-ficha" />
         <div><div class="liceo">LICEO INDUSTRIAL JUAN ANTONIO RÍOS · TALCAHUANO</div>

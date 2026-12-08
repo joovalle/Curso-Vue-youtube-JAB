@@ -122,3 +122,10 @@ alter publication supabase_realtime add table public.fichas;
 -- 6) Cierra el acceso del rol anónimo por completo ------------------------
 revoke all on all tables in schema public from anon;
 revoke all on all functions in schema public from anon;
+
+-- 7) Permisos explícitos para usuarios con sesión iniciada -------------------
+-- (los proyectos nuevos de Supabase ya no exponen las tablas automáticamente;
+--  igual siguen mandando las políticas RLS y la lista blanca)
+grant usage on schema public to authenticated;
+grant select, insert, update on public.fichas to authenticated;
+grant select on public.fichas_historial to authenticated;

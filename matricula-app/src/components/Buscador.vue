@@ -8,13 +8,15 @@ const entrada = ref('')
 const error = ref('')
 const recientes = ref([])
 const filtro = ref('')
+const errorCarga = ref('')
 
 async function cargar() {
-  const { data } = await supabase
+  const { data, error: e } = await supabase
     .from('fichas')
     .select('rut, datos->nombre, actualizado_en, actualizado_por')
     .order('actualizado_en', { ascending: false })
     .limit(200)
+  if (e) errorCarga.value = `${e.message}${e.code ? ` (${e.code})` : ''}`
   recientes.value = data ?? []
 }
 onMounted(cargar)
@@ -44,6 +46,7 @@ const fecha = (s) => new Date(s).toLocaleString('es-CL', { dateStyle: 'short', t
       <button class="btn">Abrir / Crear</button>
     </form>
     <p v-if="error" class="error">{{ error }}</p>
+    <p v-if="errorCarga" class="error">No se pudieron leer las fichas: {{ errorCarga }}</p>
 
     <h3>Fichas guardadas ({{ recientes.length }})</h3>
     <input v-model="filtro" placeholder="Filtrar por nombre o RUT…" />

@@ -4,11 +4,29 @@ import { supabase, configurado } from './supabase'
 import Login from './components/Login.vue'
 import Buscador from './components/Buscador.vue'
 import Ficha from './components/Ficha.vue'
+import Datos from './components/Datos.vue'
+import Actividad from './components/Actividad.vue'
+import Ayuda from './components/Ayuda.vue'
+import Icono from './components/Icono.vue'
 
 const sesion = ref(null)
 const listo = ref(false)
 const sinAcceso = ref(false)
 const rutAbierto = ref(null)
+const vista = ref('fichas')
+const menuAbierto = ref(false)
+const tema = ref(localStorage.getItem('tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro'))
+function aplicarTema() { document.documentElement.dataset.tema = tema.value === 'oscuro' ? 'dark' : 'light' }
+function alternarTema() { tema.value = tema.value === 'oscuro' ? 'claro' : 'oscuro'; localStorage.setItem('tema', tema.value); aplicarTema() }
+aplicarTema()
+function ir(v) { rutAbierto.value = null; vista.value = v; menuAbierto.value = false }
+function abrir(r) { rutAbierto.value = r; menuAbierto.value = false }
+const NAV = [
+  { v: 'fichas', t: 'Fichas', i: 'fichas' },
+  { v: 'datos', t: 'Base de datos', i: 'datos' },
+  { v: 'actividad', t: 'Actividad', i: 'actividad' },
+  { v: 'ayuda', t: 'Instructivo', i: 'ayuda' },
+]
 
 const INACTIVIDAD_MS = 30 * 60 * 1000
 let timer
@@ -62,14 +80,34 @@ onUnmounted(() => {
   </div>
   <div v-else-if="!listo" class="caja">Cargando…</div>
   <Login v-else-if="!sesion" :sin-acceso="sinAcceso" @entro="verificar" />
-  <template v-else>
-    <header class="barra no-print">
-      <img src="/logo.png" alt="" class="logo-barra" /><strong>Ficha de Matrícula</strong>
-      <span class="grow"></span>
-      <span class="usuario">{{ sesion.user.email }}</span>
-      <button class="btn sec" @click="salir">Salir</button>
-    </header>
-    <Ficha v-if="rutAbierto" :key="rutAbierto" :rut="rutAbierto" :email="sesion.user.email" @cerrar="rutAbierto = null" />
-    <Buscador v-else @abrir="(r) => (rutAbierto = r)" />
-  </template>
+  <div v-else class="app">
+    <div v-if="menuAbierto" class="velo no-print" @click="menuAbierto = false"></div>
+    <aside class="lateral no-print" :class="{ abierto: menuAbierto }">
+      <div class="marca-lat">
+        <img src="/logo.png" alt="" />
+        <div><strong>Matrícula {{ 2027 }}</strong><small>Liceo Industrial J. A. Ríos</small></div>
+      </div>
+      <nav>
+        <button v-for="n in NAV" :key="n.v" :class="{ activo: !rutAbierto && vista === n.v }" @click="ir(n.v)">
+          <Icono :n="n.i" /> {{ n.t }}
+        </button>
+      </nav>
+      <div class="grow"></div>
+      <button class="tema" @click="alternarTema"><Icono :n="tema === 'oscuro' ? 'sol' : 'luna'" /> Modo {{ tema === 'oscuro' ? 'claro' : 'oscuro' }}</button>
+      <div class="usuario-lat">{{ sesion.user.email }}</div>
+      <button class="salir" @click="salir"><Icono n="salir" /> Salir</button>
+    </aside>
+
+    <div class="contenido">
+      <header class="topmovil no-print">
+        <button class="hamb" @click="menuAbierto = true" aria-label="Abrir menú"><Icono n="menu" /></button>
+        <img src="/logo.png" alt="" /><strong>Ficha de Matrícula</strong>
+      </header>
+      <Ficha v-if="rutAbierto" :key="rutAbierto" :rut="rutAbierto" :email="sesion.user.email" @cerrar="rutAbierto = null" />
+      <Buscador v-else-if="vista === 'fichas'" @abrir="abrir" />
+      <Datos v-else-if="vista === 'datos'" @abrir="abrir" />
+      <Actividad v-else-if="vista === 'actividad'" @abrir="abrir" />
+      <Ayuda v-else />
+    </div>
+  </div>
 </template>
