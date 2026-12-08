@@ -40,7 +40,7 @@ h2, h3 { color:var(--texto) }
 
 /* ---- layout con barra lateral ---- */
 .app { display:flex; min-height:100vh }
-.lateral { width:240px; flex-shrink:0; position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:.3rem; padding:1rem .8rem; color:#e8edf8; background:linear-gradient(180deg,#0f2350,#16306b) }
+.lateral { width:240px; flex-shrink:0; position:sticky; top:0; height:100vh; height:100dvh; overflow-y:auto; display:flex; flex-direction:column; gap:.3rem; padding:1rem .8rem; color:#e8edf8; background:linear-gradient(180deg,#0f2350,#16306b) }
 .marca-lat { display:flex; align-items:center; gap:.6rem; padding:.3rem .4rem 1rem; border-bottom:1px solid #ffffff1f; margin-bottom:.6rem }
 .marca-lat img { height:40px; background:#fff; padding:3px; border-radius:8px }
 .marca-lat strong { display:block; font-size:.95rem } .marca-lat small { color:#aab8d8; font-size:.7rem }
@@ -53,7 +53,7 @@ h2, h3 { color:var(--texto) }
 .topmovil { display:none }
 .velo { display:none }
 @media (max-width:900px) {
-  .lateral { position:fixed; z-index:30; left:0; transform:translateX(-100%); transition:transform .2s }
+  .lateral { position:fixed; z-index:30; left:0; top:0; bottom:0; height:auto; transform:translateX(-100%); transition:transform .2s }
   .lateral.abierto { transform:none; box-shadow:0 0 40px #0008 }
   .velo { display:block; position:fixed; inset:0; background:#0008; z-index:20 }
   .topmovil { display:flex; align-items:center; gap:.6rem; padding:.6rem 0 }
