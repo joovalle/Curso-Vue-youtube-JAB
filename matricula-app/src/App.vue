@@ -64,7 +64,7 @@ onUnmounted(() => {
   <Login v-else-if="!sesion" :sin-acceso="sinAcceso" @entro="verificar" />
   <template v-else>
     <header class="barra no-print">
-      <strong>Ficha de Matrícula</strong>
+      <img src="/logo.png" alt="" class="logo-barra" /><strong>Ficha de Matrícula</strong>
       <span class="grow"></span>
       <span class="usuario">{{ sesion.user.email }}</span>
       <button class="btn sec" @click="salir">Salir</button>

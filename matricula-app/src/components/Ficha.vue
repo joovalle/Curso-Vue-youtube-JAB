@@ -146,7 +146,11 @@ const fechaHora = (s) => (s ? new Date(s).toLocaleString('es-CL', { dateStyle: '
     </div>
 
     <article v-if="estado !== 'cargando'" class="hoja">
-      <h1 class="titulo-ficha">FICHA DE MATRÍCULA {{ ANIO_MATRICULA }}</h1>
+      <header class="encabezado">
+        <img src="/logo.png" alt="Escudo del liceo" class="logo-ficha" />
+        <div><div class="liceo">LICEO INDUSTRIAL JUAN ANTONIO RÍOS · TALCAHUANO</div>
+        <h1 class="titulo-ficha">FICHA DE MATRÍCULA {{ ANIO_MATRICULA }}</h1></div>
+      </header>
 
       <div class="grid cab">
         <label v-for="c in CABECERA" :key="c.k" class="campo" :class="{ nuevo: remotoReciente[c.k] }">

@@ -1,4 +1,4 @@
-:root { --azul:#1f4e8c; --borde:#c9ced6; --fondo:#f3f5f8; }
+:root { --azul:#1b3a7a; --borde:#c9ced6; --fondo:#f3f5f8; }
 * { box-sizing: border-box; }
 body { margin:0; font-family: system-ui, Segoe UI, Roboto, sans-serif; background:var(--fondo); color:#1b1f24; }
 .grow { flex:1 }
@@ -26,7 +26,10 @@ input:focus, select:focus { outline:2px solid var(--azul); outline-offset:-1px }
 .estado.guardado { background:#dcfce7; color:#14532d } .estado.error { background:#fee2e2; color:#7f1d1d }
 .otros { font-size:.85rem; color:#92400e; background:#fef3c7; padding:.2rem .6rem; border-radius:99px }
 .hoja { background:#fff; padding:1.5rem; border-radius:8px; box-shadow:0 2px 12px #0001 }
-.titulo-ficha { text-align:center; font-size:1.25rem; margin:0 0 1rem }
+.encabezado { display:flex; align-items:center; gap:1rem; margin-bottom:1rem; border-bottom:3px solid #e8a317; padding-bottom:.6rem }
+.logo-ficha { height:72px } .liceo { font-size:.75rem; letter-spacing:.08em; color:#555; font-weight:600 }
+.titulo-ficha { font-size:1.3rem; margin:.1rem 0 0; color:#0f2350 }
+.logo-barra { height:30px }
 .hoja h2 { font-size:.95rem; background:#e6eaf0; padding:.3rem .5rem; margin:1.2rem 0 .6rem }
 .hoja h3 { font-size:.85rem; margin:.6rem 0 .3rem; color:var(--azul) }
 .grid { display:grid; grid-template-columns:repeat(12,1fr); gap:.5rem .7rem }
@@ -53,7 +56,7 @@ input:focus, select:focus { outline:2px solid var(--azul); outline-offset:-1px }
   .campo { font-size:7px }
   input, select { border:0; border-bottom:1px solid #777; border-radius:0; padding:.1rem .2rem; font-size:10px; appearance:none; -webkit-appearance:none; background:none !important }
   .campo.nuevo input { background:none }
-  .titulo-ficha { font-size:14px; margin-bottom:.5rem }
+  .titulo-ficha { font-size:14px } .logo-ficha { height:48px } .liceo { font-size:8px }
   .firmas { margin-top:1.5rem } .rut-pie { display:block; font-size:8px; color:#666; text-align:right }
   .obs { font-size:8px }
 }
