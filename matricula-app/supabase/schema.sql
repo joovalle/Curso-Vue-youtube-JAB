@@ -127,5 +127,7 @@ revoke all on all functions in schema public from anon;
 -- (los proyectos nuevos de Supabase ya no exponen las tablas automáticamente;
 --  igual siguen mandando las políticas RLS y la lista blanca)
 grant usage on schema public to authenticated;
+-- Primero se quita todo (Supabase puede dar permisos amplios por defecto, p. ej. DELETE/TRUNCATE)
+revoke all on public.fichas, public.fichas_historial, public.usuarios_autorizados from anon, authenticated;
 grant select, insert, update on public.fichas to authenticated;
 grant select on public.fichas_historial to authenticated;

@@ -35,6 +35,25 @@
     <p>Muestra quién modificó qué ficha y cuándo. Sirve para saber a quién consultar si algo cambió por error.
       Nada se borra: cada cambio queda registrado.</p>
 
+    <h3>Fichas de prueba (datos ficticios)</h3>
+    <p>Para practicar sin riesgo hay 5 fichas inventadas. Los nombres dicen "PRUEBA" y los datos no corresponden a personas reales:</p>
+    <table class="tabla">
+      <thead><tr><th>RUT</th><th>Estudiante</th><th>Curso</th></tr></thead>
+      <tbody>
+        <tr><td>11.111.111-1</td><td>Alumno Prueba Uno</td><td>1° Medio A</td></tr>
+        <tr><td>22.222.222-2</td><td>Alumna Prueba Dos</td><td>1° Medio B</td></tr>
+        <tr><td>33.333.333-3</td><td>Alumno Prueba Tres</td><td>2° Medio C</td></tr>
+        <tr><td>44.444.444-4</td><td>Alumna Prueba Cuatro</td><td>3° Medio A</td></tr>
+        <tr><td>55.555.555-5</td><td>Alumno Prueba Cinco</td><td>4° Medio B</td></tr>
+      </tbody>
+    </table>
+    <p>Úsalas para ensayar la <b>edición simultánea</b>: dos personas abren el mismo RUT, una escribe en "Celular" y la otra en
+      "Alergias". Ambas deben ver el cambio del otro en pocos segundos, y ninguno debe perder lo suyo.
+      Prueba también <b>Imprimir / PDF</b>, el filtro de <b>Base de datos</b> y la descarga del CSV.</p>
+    <p><b>Antes de empezar el proceso real</b> hay que borrarlas (la aplicación no puede borrar, a propósito):
+      el administrador ejecuta el archivo <code>supabase/borrar_prueba.sql</code> en el SQL Editor de Supabase.
+      Las fichas reales no se ven afectadas.</p>
+
     <h3>8. Seguridad</h3>
     <ul>
       <li>No compartas tu contraseña ni la anotes en lugares visibles.</li>
