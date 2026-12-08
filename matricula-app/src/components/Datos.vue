@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { supabase } from '../supabase'
 import { formatearRut } from '../rut'
-import { todosLosCampos } from '../campos'
+import { todosLosCampos, normalizarValor } from '../campos'
 import { ESTADOS, claseEstado, fechaLarga } from '../estado'
 import Icono from './Icono.vue'
 
@@ -70,25 +70,28 @@ async function restaurar(f) {
   filas.value = filas.value.filter((x) => x.rut !== f.rut)
 }
 
-// Evita "inyección de fórmulas" al abrir el CSV en Excel
-const celda = (v) => {
-  let s = String(v ?? '')
-  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s
-  return `"${s.replace(/"/g, '""')}"`
-}
-function descargar() {
-  const campos = todosLosCampos()
-  const cab = ['RUT', ...campos.map((c) => c.label), 'Última edición', 'Editado por']
-  const rows = lista.value.map((f) => [
-    formatearRut(f.rut), ...campos.map((c) => (c.k === 'estado' ? estadoDe(f) : f.datos[c.k] ?? '')), fecha(f.actualizado_en), f.actualizado_por,
-  ])
-  const csv = [cab, ...rows].map((r) => r.map(celda).join(';')).join('\r\n')
-  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' })
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(blob)
-  a.download = `fichas-matricula${papelera.value ? '-papelera' : ''}-${new Date().toISOString().slice(0, 10)}.csv`
-  a.click()
-  URL.revokeObjectURL(a.href)
+const generando = ref(false)
+async function descargar() {
+  generando.value = true
+  error.value = ''
+  try {
+    const { descargarExcel } = await import('../exportar.js')
+    const campos = todosLosCampos()
+    const cabeceras = ['RUT', ...campos.map((c) => c.label), 'Última edición', 'Editado por']
+    const filas = lista.value.map((f) => [
+      formatearRut(f.rut),
+      ...campos.map((c) => (c.k === 'estado' ? estadoDe(f) : normalizarValor(c.k, f.datos[c.k] ?? ''))),
+      fecha(f.actualizado_en), f.actualizado_por,
+    ])
+    await descargarExcel(
+      { hoja: papelera.value ? 'Papelera' : 'Fichas', cabeceras, filas },
+      `fichas-matricula${papelera.value ? '-papelera' : ''}-${new Date().toISOString().slice(0, 10)}.xlsx`,
+    )
+  } catch (e) {
+    error.value = `No se pudo generar el Excel: ${e.message}`
+  } finally {
+    generando.value = false
+  }
 }
 </script>
 
@@ -98,7 +101,7 @@ function descargar() {
       <h2>{{ papelera ? 'Papelera' : 'Base de datos' }} <span class="muted">({{ lista.length }} de {{ filas.length }})</span></h2>
       <span class="grow"></span>
       <button class="btn sec" @click="papelera = !papelera">{{ papelera ? '← Volver a las fichas' : '🗑 Ver papelera' }}</button>
-      <button class="btn" :disabled="!lista.length" @click="descargar"><Icono n="descargar" :s="16" /> Descargar CSV</button>
+      <button class="btn" :disabled="!lista.length || generando" @click="descargar"><Icono n="descargar" :s="16" /> {{ generando ? 'Generando…' : 'Descargar Excel' }}</button>
     </div>
 
     <div v-if="!papelera" class="chips">
@@ -111,7 +114,7 @@ function descargar() {
     <input v-model="filtro" placeholder="Filtrar por cualquier dato: nombre, RUT, curso, apoderado…" />
     <p v-if="error" class="error">{{ error }}</p>
     <p v-if="papelera" class="muted">Las fichas eliminadas no se ven en el resto de la aplicación. Puedes restaurarlas. El borrado definitivo solo lo hace el administrador desde Supabase.</p>
-    <p v-else class="muted">El CSV incluye todos los campos y respeta los filtros aplicados. Contiene datos de menores: guárdalo en un lugar privado.</p>
+    <p v-else class="muted">El archivo Excel (.xlsx) incluye todos los campos y respeta los filtros aplicados. Contiene datos de menores: guárdalo en un lugar privado.</p>
 
     <div class="scroll-x">
       <table class="tabla">

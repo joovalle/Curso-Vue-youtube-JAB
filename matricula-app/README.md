@@ -25,7 +25,7 @@ El botón **Actualizar para 2027** deja la ficha lista para el siguiente proceso
 > La clave anon es pública por diseño; **nunca** pongas la `service_role` en el front ni en Vercel.
 
 ## Backups
-Plan gratis de Supabase no hace backups descargables: exporta de vez en cuando (Table Editor → fichas → Export CSV) o pasa a Pro.
+Plan gratis de Supabase no hace backups descargables: descarga de vez en cuando el Excel desde la app (Base de datos → Descargar Excel) o pasa a Pro.
 
 ## Actualizar una base ya instalada
 `supabase/migracion_papelera.sql` agrega la papelera (eliminar/restaurar) y el tipo de acción en el historial. Es segura de ejecutar varias veces. Hay que correrla **antes** de publicar la versión de la app que la usa.
@@ -33,4 +33,4 @@ Plan gratis de Supabase no hace backups descargables: exporta de vez en cuando (
 ## Pruebas y datos de ejemplo
 - `tests/seguridad.sql`: 38 pruebas automáticas de permisos (anónimo, intruso con sesión, usuario autorizado). Pegar en el SQL Editor; no deja datos (termina en ROLLBACK). Todas deben decir `ok = true`.
 - `supabase/datos_prueba.sql`: crea 5 fichas ficticias. `supabase/borrar_prueba.sql`: las elimina (y permite borrar una ficha por RUT).
-- `npm test`: pruebas del validador de RUT.
+- `npm test`: pruebas del validador de RUT, del resumen de estados, de las mayúsculas y de la generación del Excel.

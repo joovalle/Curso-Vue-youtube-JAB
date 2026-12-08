@@ -24,6 +24,13 @@ test('pendiente enumera lo que falta', () => {
   assert.match(t, /matrícula pendiente: falta/)
   assert.ok(faltantes({}).length > 5)
 })
+test('el aviso de faltantes nombra de quién es cada dato', () => {
+  const f = faltantes({ nombre: 'Ana' })
+  assert.ok(f.includes('Nombre del apoderado titular'))
+  assert.ok(f.includes('RUN del apoderado titular'))
+  assert.ok(!f.includes('Nombre del estudiante'))
+  assert.deepEqual(faltantes({ nombre: 'a', fecha_nacimiento: 'a', direccion: 'a', especialidad: 'a', curso_nuevo: 'a', n_matricula: 'a', apt_nombre: 'a', apt_run: 'a', apt_telefono: 'a', ret1_nombre: 'a' }), [])
+})
 test('sin estado se considera pendiente y es el valor por defecto', () => {
   assert.match(resumenEstado({ nombre: 'Ana' }), /pendiente/)
   assert.equal(valoresIniciales().estado, 'Pendiente')

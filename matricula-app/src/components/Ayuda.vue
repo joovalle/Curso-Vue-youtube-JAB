@@ -6,7 +6,7 @@
     <p>A la izquierda está el menú (en el celular se abre con el botón de las tres rayas ☰ arriba a la izquierda):</p>
     <ul>
       <li><b>Fichas:</b> buscar o crear una ficha por RUT, con el estado de cada alumno.</li>
-      <li><b>Base de datos:</b> todas las fichas en una tabla, con filtros por estado, papelera y descarga en CSV.</li>
+      <li><b>Base de datos:</b> todas las fichas en una tabla, con filtros por estado, papelera y descarga en Excel.</li>
       <li><b>Actividad:</b> quién editó, eliminó o restauró fichas, y cuándo.</li>
       <li><b>Instructivo:</b> esta guía.</li>
       <li><b>Modo oscuro / claro:</b> cambia los colores de la pantalla. Se recuerda en ese dispositivo y no afecta lo que se imprime.</li>
@@ -26,6 +26,11 @@
       Cada persona solo modifica los campos que toca, así que no se pisan entre sí.
       <b>Evita que dos personas escriban en el mismo campo a la vez</b>: gana el último que guarde.</p>
 
+    <h3>2b. Todo en mayúsculas</h3>
+    <p>La ficha se escribe <b>siempre en MAYÚSCULAS</b>: aunque escribas en minúsculas, el sistema las convierte mientras tecleas
+      (incluye tildes y la Ñ). Así todas las fichas quedan iguales y es más fácil buscarlas. La única excepción es el <b>correo electrónico</b>,
+      que se guarda en minúsculas. Las fechas y las listas desplegables (especialidad, estado, PIE) no cambian.</p>
+
     <h3>3. Guardado automático</h3>
     <p>No hay botón guardar. Arriba verás <b>✓ Guardado</b> unos segundos después de escribir.
       Si ves <b>⚠ Error al guardar</b>, revisa tu conexión: el sistema reintenta solo. No cierres la pestaña hasta que diga Guardado.</p>
@@ -39,14 +44,32 @@
       vacían N° matrícula, curso nuevo y "Atiende matrícula". Revisen y corrijan lo que haya cambiado (dirección, teléfonos, etc.) y vuelvan a imprimir.
       El año del título se cambia en el código (<code>src/campos.js</code>).</p>
 
-    <h3>6. Estado del alumno</h3>
+    <h3>6. Estado del alumno: qué significa cada uno</h3>
     <p>Arriba de cada ficha hay un recuadro con el <b>estado actual</b> y una frase que lo resume, por ejemplo:
-      <i>"Juan Pérez está matriculado/a."</i> o <i>"Juanita Pilsen se encuentra retirado/a con fecha 24 de febrero de 2027."</i></p>
+      <i>"JUAN PÉREZ está matriculado/a."</i> o <i>"JUANITA PILSEN se encuentra retirado/a con fecha 24 de febrero de 2027."</i></p>
+    <table class="tabla tabla-estados">
+      <thead><tr><th>Estado</th><th>Qué significa</th><th>Cuándo usarlo</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge e-pendiente">Pendiente</span></td>
+          <td>La matrícula está <b>en proceso</b>: aún falta completar datos o entregar documentos. Es el estado de toda ficha nueva.</td>
+          <td>Al crear la ficha, y mientras falte algo (datos, firmas, certificados).</td></tr>
+        <tr><td><span class="badge e-matriculado">Matriculado</span></td>
+          <td>La matrícula está <b>completa y confirmada</b> para el año.</td>
+          <td>Cuando ya están todos los datos y la ficha quedó firmada.</td></tr>
+        <tr><td><span class="badge e-retirado">Retirado</span></td>
+          <td>El estudiante <b>dejó el establecimiento</b>.</td>
+          <td>Al registrar un retiro o traslado. Anota la fecha y, si corresponde, el motivo.</td></tr>
+        <tr><td><span class="badge e-expulsado">Expulsado</span></td>
+          <td>La matrícula fue <b>cancelada por una medida disciplinaria</b>.</td>
+          <td>Solo cuando corresponda formalmente. Anota la fecha y el motivo.</td></tr>
+      </tbody>
+    </table>
+    <p><b>Importante: el estado no cambia solo.</b> Lo eliges tú en el recuadro. Que una ficha esté <i>Pendiente</i> no significa
+      necesariamente que falten datos, y completar todos los datos <b>no la pasa sola a Matriculado</b>:</p>
     <ul>
-      <li><span class="badge e-pendiente">Pendiente</span> aún falta algo: la ficha lista los datos que faltan (curso, N° matrícula, apoderado, etc.). Es el estado de toda ficha nueva.</li>
-      <li><span class="badge e-matriculado">Matriculado</span> matrícula completa.</li>
-      <li><span class="badge e-retirado">Retirado</span> el alumno dejó el establecimiento.</li>
-      <li><span class="badge e-expulsado">Expulsado</span> cancelación de matrícula por medida disciplinaria.</li>
+      <li>Si faltan datos mínimos (nombre del estudiante, fecha de nacimiento, dirección, especialidad, curso, N° de matrícula, nombre, RUN y teléfono del apoderado titular, y una persona autorizada para retirar),
+        el recuadro muestra un aviso amarillo <b>"⚠ Datos que faltan"</b> con la lista. Es solo un aviso.</li>
+      <li>Si ya no falta nada y sigue en Pendiente, aparece un aviso verde <b>"✓ Los datos mínimos están completos"</b>. Entonces cambia el estado a <b>Matriculado</b>.</li>
     </ul>
     <p>Al cambiar el estado, la <b>fecha</b> se pone sola con el día de hoy; corrígela si el hecho ocurrió otro día. Usa "Observación / motivo" para anotar la razón.
       El estado también aparece en la lista de Fichas y en Base de datos, donde puedes filtrar por estado con los botones de colores.</p>
@@ -60,7 +83,7 @@
     <h3>8. Base de datos y respaldo</h3>
     <p>En <b>Base de datos</b> ves todas las fichas en una tabla con su <b>estado</b> (y la fecha, si está retirado o expulsado).
       Arriba hay botones de colores con el conteo por estado: púlsalos para filtrar (por ejemplo, ver solo los <b>Pendientes</b> y completarlos),
-      y el cuadro de texto filtra por cualquier dato. Con <b>Descargar CSV</b> obtienes un archivo para Excel que respeta los filtros aplicados e incluye el estado.
+      y el cuadro de texto filtra por cualquier dato. Con <b>Descargar Excel</b> obtienes un archivo <b>.xlsx</b> con todas las columnas de la ficha (incluido el estado y su fecha), que respeta los filtros aplicados: por ejemplo, filtra por <i>Pendiente</i> y descarga solo esa lista.
       Haz un respaldo cada cierto tiempo, por ejemplo al terminar cada semana de matrículas.
       Guarda el archivo en un lugar privado: contiene datos de menores.</p>
 
@@ -82,7 +105,7 @@
     </table>
     <p>Úsalas para ensayar la <b>edición simultánea</b>: dos personas abren el mismo RUT, una escribe en "Celular" y la otra en
       "Alergias". Ambas deben ver el cambio del otro en pocos segundos, y ninguno debe perder lo suyo.
-      Prueba también <b>Imprimir / PDF</b>, el filtro de <b>Base de datos</b> y la descarga del CSV.</p>
+      Prueba también <b>Imprimir / PDF</b>, el filtro de <b>Base de datos</b> y la descarga del Excel.</p>
     <p>Practica también <b>eliminar y restaurar</b> con ellas. <b>Antes de empezar el proceso real</b> hay que quitarlas del todo:
       el administrador ejecuta <code>supabase/borrar_prueba.sql</code> en el SQL Editor de Supabase. Las fichas reales no se ven afectadas.</p>
 
@@ -98,6 +121,7 @@
     <ul>
       <li><b>"Error al guardar"</b>: verifica internet; si persiste, copia el mensaje que aparece y avisa al administrador.</li>
       <li><b>Un dato no se actualiza</b>: recarga la página (Ctrl + F5). Lo que ya dice "Guardado" no se pierde.</li>
+      <li><b>Completé todos los datos y la ficha sigue "Pendiente"</b>: es normal. El estado lo cambias tú a mano a <b>Matriculado</b> en el recuadro de arriba (ver sección 6).</li>
       <li><b>"Esta ficha está en la papelera"</b>: alguien la eliminó. Pulsa <b>Restaurar ficha</b> (o ve a Base de datos → Ver papelera) para volver a editarla.</li>
       <li><b>No encuentro una ficha en la lista</b>: puede estar en la papelera, o el filtro de estado está activo; pulsa "Todos".</li>
       <li><b>"RUT inválido"</b>: revisa el dígito verificador (el último). Las K van en mayúscula o minúscula, da igual.</li>

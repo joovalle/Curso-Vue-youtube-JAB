@@ -2,8 +2,8 @@
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import { supabase } from '../supabase'
 import { formatearRut } from '../rut'
-import { SECCIONES, CABECERA, EXTRA, ESTADO_CAMPOS, ANIO_MATRICULA, valoresIniciales, sanear } from '../campos'
-import { resumenEstado, faltantes, claseEstado } from '../estado'
+import { SECCIONES, CABECERA, EXTRA, ESTADO_CAMPOS, ANIO_MATRICULA, valoresIniciales, sanear, normalizarValor } from '../campos'
+import { resumenEstado, faltantes, claseEstado, DEFINICIONES } from '../estado'
 
 const props = defineProps({ rut: String, email: String })
 const emit = defineEmits(['cerrar'])
@@ -64,6 +64,19 @@ function suscribir() {
     .subscribe((s) => { if (s === 'SUBSCRIBED') canal.track({ t: Date.now() }) })
 }
 
+// Escribe siempre en MAYÚSCULAS (el correo en minúsculas) sin mover el cursor
+function entrada(k, e) {
+  const el = e.target
+  const pos = el.selectionStart
+  const v = normalizarValor(k, el.value)
+  if (v !== el.value) {
+    el.value = v
+    try { if (pos != null) el.setSelectionRange(pos, pos) } catch { /* tipos sin selección (date) */ }
+  }
+  datos[k] = v
+  cambio(k)
+}
+
 function cambio(k) {
   sucios.add(k)
   estado.value = 'pendiente'
@@ -79,7 +92,7 @@ async function guardar() {
   if (!sucios.size) { estado.value = 'guardado'; return }
   const claves = [...sucios]
   const parche = {}
-  for (const k of claves) parche[k] = String(datos[k] ?? '').slice(0, 500)
+  for (const k of claves) parche[k] = normalizarValor(k, datos[k]).slice(0, 500)
   claves.forEach((k) => sucios.delete(k))
   enVuelo = true
   estado.value = 'guardando'
@@ -193,11 +206,15 @@ const fechaHora = (s) => (s ? new Date(s).toLocaleString('es-CL', { dateStyle: '
           <select v-if="c.type === 'select'" v-model="datos[c.k]" @change="cambioEstado">
             <option v-for="o in c.opciones" :key="o" :value="o">{{ o }}</option>
           </select>
-          <input v-else v-model="datos[c.k]" :type="c.type" maxlength="500" @input="cambio(c.k)" />
+          <input v-else v-model="datos[c.k]" :type="c.type" maxlength="500" @input="entrada(c.k, $event)" />
         </label>
       </div>
+      <p class="def-estado"><b>{{ datos.estado || 'Pendiente' }}:</b> {{ DEFINICIONES[datos.estado] || DEFINICIONES.Pendiente }}</p>
       <p v-if="falta.length && !['Retirado', 'Expulsado'].includes(datos.estado)" class="falta">
-        ⚠ Datos que faltan: {{ falta.join(', ') }}.
+        ⚠ Datos que faltan: {{ falta.join(', ') }}. <span class="muted-i">(Este aviso no cambia el estado: el estado lo eliges tú.)</span>
+      </p>
+      <p v-else-if="(datos.estado || 'Pendiente') === 'Pendiente'" class="completo">
+        ✓ Los datos mínimos están completos. La ficha sigue en <b>Pendiente</b> hasta que cambies el estado a <b>Matriculado</b>.
       </p>
     </section>
 
@@ -211,7 +228,7 @@ const fechaHora = (s) => (s ? new Date(s).toLocaleString('es-CL', { dateStyle: '
       <div class="grid cab">
         <label v-for="c in CABECERA" :key="c.k" class="campo" :class="{ nuevo: remotoReciente[c.k] }">
           <span>{{ c.label }}</span>
-          <input v-model="datos[c.k]" :type="c.type" maxlength="500" @input="cambio(c.k)" />
+          <input v-model="datos[c.k]" :type="c.type" maxlength="500" @input="entrada(c.k, $event)" />
         </label>
       </div>
 
@@ -224,7 +241,7 @@ const fechaHora = (s) => (s ? new Date(s).toLocaleString('es-CL', { dateStyle: '
               <option value=""></option>
               <option v-for="o in c.opciones" :key="o" :value="o">{{ o }}</option>
             </select>
-            <input v-else v-model="datos[c.k]" :type="c.type" maxlength="500" @input="cambio(c.k)" />
+            <input v-else v-model="datos[c.k]" :type="c.type" maxlength="500" @input="entrada(c.k, $event)" />
           </label>
         </div>
         <div v-for="sub in s.subs" :key="sub.titulo" class="sub">
@@ -232,7 +249,7 @@ const fechaHora = (s) => (s ? new Date(s).toLocaleString('es-CL', { dateStyle: '
           <div class="grid">
             <label v-for="c in sub.campos" :key="c.k" class="campo" :class="[`s${c.span}`, { nuevo: remotoReciente[c.k] }]">
               <span>{{ c.label }}</span>
-              <input v-model="datos[c.k]" :type="c.type" maxlength="500" @input="cambio(c.k)" />
+              <input v-model="datos[c.k]" :type="c.type" maxlength="500" @input="entrada(c.k, $event)" />
             </label>
           </div>
         </div>
@@ -248,7 +265,7 @@ const fechaHora = (s) => (s ? new Date(s).toLocaleString('es-CL', { dateStyle: '
       <div class="grid atiende">
         <label v-for="c in EXTRA" :key="c.k" class="campo s8" :class="{ nuevo: remotoReciente[c.k] }">
           <span>{{ c.label }}</span>
-          <input v-model="datos[c.k]" maxlength="500" @input="cambio(c.k)" />
+          <input v-model="datos[c.k]" maxlength="500" @input="entrada(c.k, $event)" />
         </label>
         <div class="campo s4"><span>Firma</span><div class="linea"></div></div>
       </div>

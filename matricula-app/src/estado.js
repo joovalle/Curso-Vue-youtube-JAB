@@ -1,12 +1,26 @@
-import { todosLosCampos } from './campos.js'
 
 export const ESTADOS = ['Pendiente', 'Matriculado', 'Retirado', 'Expulsado']
 
-// Datos mínimos para considerar completa una matrícula
-export const REQUERIDOS = [
-  'nombre', 'fecha_nacimiento', 'direccion', 'especialidad', 'curso_nuevo', 'n_matricula',
-  'apt_nombre', 'apt_run', 'apt_telefono', 'ret1_nombre',
-]
+// Datos mínimos para considerar completa una matrícula (con nombres claros para el aviso)
+export const REQUERIDOS = {
+  nombre: 'Nombre del estudiante',
+  fecha_nacimiento: 'Fecha de nacimiento',
+  direccion: 'Dirección',
+  especialidad: 'Especialidad de interés',
+  curso_nuevo: 'Curso del nuevo año',
+  n_matricula: 'N° de matrícula',
+  apt_nombre: 'Nombre del apoderado titular',
+  apt_run: 'RUN del apoderado titular',
+  apt_telefono: 'Teléfono del apoderado titular',
+  ret1_nombre: 'Persona autorizada para retirar (1.)',
+}
+
+export const DEFINICIONES = {
+  Pendiente: 'Matrícula en proceso: aún falta completar datos o documentos. No cambia sola: cámbiala a Matriculado cuando esté lista.',
+  Matriculado: 'Matrícula completa y confirmada para el año.',
+  Retirado: 'El estudiante dejó el establecimiento. Indica la fecha del retiro.',
+  Expulsado: 'Matrícula cancelada por medida disciplinaria. Indica la fecha y el motivo.',
+}
 
 export const claseEstado = (e) => `e-${String(e || 'Pendiente').toLowerCase()}`
 
@@ -17,8 +31,7 @@ export function fechaLarga(iso) {
 }
 
 export function faltantes(d) {
-  const etiqueta = Object.fromEntries(todosLosCampos().map((c) => [c.k, c.label]))
-  return REQUERIDOS.filter((k) => !String(d?.[k] ?? '').trim()).map((k) => etiqueta[k] ?? k)
+  return Object.entries(REQUERIDOS).filter(([k]) => !String(d?.[k] ?? '').trim()).map(([, etiqueta]) => etiqueta)
 }
 
 // Frase que resume el estado actual del alumno

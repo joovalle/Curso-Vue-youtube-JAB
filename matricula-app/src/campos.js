@@ -118,6 +118,16 @@ export function todosLosCampos() {
 }
 
 export const CLAVES = new Set(todosLosCampos().map((c) => c.k))
+const TIPOS = Object.fromEntries(todosLosCampos().map((c) => [c.k, c.type]))
+
+// Texto y teléfonos en MAYÚSCULAS; el correo en minúsculas; fechas y listas sin tocar
+export function normalizarValor(k, v) {
+  const s = String(v ?? '')
+  const t = TIPOS[k]
+  if (t === 'text' || t === 'tel') return s.toLocaleUpperCase('es-CL')
+  if (t === 'email') return s.toLowerCase()
+  return s
+}
 
 export function valoresIniciales() {
   const d = {}
@@ -130,7 +140,7 @@ export function valoresIniciales() {
 export function sanear(obj) {
   const out = {}
   for (const [k, v] of Object.entries(obj ?? {})) {
-    if (CLAVES.has(k)) out[k] = String(v ?? '').slice(0, 500)
+    if (CLAVES.has(k)) out[k] = normalizarValor(k, v).slice(0, 500)
   }
   return out
 }
