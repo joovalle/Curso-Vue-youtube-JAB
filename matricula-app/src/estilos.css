@@ -38,6 +38,34 @@ h2, h3 { color:var(--texto) }
 .actividad { list-style:none; padding:0; margin:0 } .actividad li { padding:.6rem .4rem; border-bottom:1px solid var(--borde); cursor:pointer } .actividad li:hover { background:var(--hover) }
 .texto-ayuda h3 { margin:1.2rem 0 .2rem; color:var(--acento); font-size:1rem } .texto-ayuda p, .texto-ayuda li { line-height:1.55; margin:.2rem 0 }
 
+/* ---- estados, papelera, modal ---- */
+.badge { display:inline-block; padding:.15rem .6rem; border-radius:99px; font-size:.78rem; font-weight:700; white-space:nowrap }
+.e-pendiente { background:#fef3c7; color:#92400e } .e-matriculado { background:#dcfce7; color:#14532d }
+.e-retirado { background:#e2e8f0; color:#334155 } .e-expulsado { background:#fee2e2; color:#991b1b }
+html[data-tema=dark] .e-pendiente { background:#4a3a0f; color:#fcd34d } html[data-tema=dark] .e-matriculado { background:#10381f; color:#86efac }
+html[data-tema=dark] .e-retirado { background:#2a3550; color:#cbd5e1 } html[data-tema=dark] .e-expulsado { background:#4a1d1d; color:#fca5a5 }
+.bloque { display:block }
+.chips { display:flex; flex-wrap:wrap; gap:.4rem }
+.chip { border:1px solid var(--borde); border-radius:99px; padding:.3rem .8rem; cursor:pointer; font:inherit; font-size:.85rem }
+.chip:not([class*="e-"]) { background:var(--card); color:var(--texto) }
+.chip b { margin-left:.3rem } .chip.on { outline:2px solid var(--azul) }
+.chip.e-pendiente, .chip.e-matriculado, .chip.e-retirado, .chip.e-expulsado { border-color:transparent }
+.acciones { text-align:right }
+.icon-btn { background:none; border:1px solid var(--borde); color:var(--muted); border-radius:8px; padding:.3rem .45rem; cursor:pointer; display:inline-flex }
+.icon-btn.peligro:hover { color:#dc2626; border-color:#dc2626; background:#fee2e233 }
+.btn.rojo { background:#dc2626 } .fin { justify-content:flex-end }
+.modal-fondo { position:fixed; inset:0; background:#0009; display:grid; place-items:center; z-index:50; padding:1rem }
+.modal { background:var(--card); color:var(--texto); border-radius:14px; padding:1.4rem; max-width:420px; width:100%; display:flex; flex-direction:column; gap:.8rem; box-shadow:0 20px 60px #0008 }
+.modal h3 { margin:0 } .modal p { margin:0; line-height:1.45 }
+.panel-estado { background:var(--card); border-radius:10px; padding:1rem 1.2rem; margin-bottom:.8rem; box-shadow:0 2px 12px var(--sombra); border-left:5px solid var(--oro) }
+.estado-cab { display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; margin-bottom:.7rem }
+.badge ~ strong { font-size:.95rem; line-height:1.35 }
+.falta { margin:.6rem 0 0; font-size:.85rem; color:#b45309; background:#fef3c7; padding:.4rem .7rem; border-radius:8px }
+html[data-tema=dark] .falta { background:#4a3a0f; color:#fcd34d }
+.sin-borde { border:0; padding:0; margin:0; min-width:0 }
+.sin-borde:disabled { opacity:.7 }
+.caja-papelera { max-width:900px; margin:0 auto .8rem; background:#fff7ed; color:#7c2d12; border:1px solid #fed7aa; border-radius:10px; padding:.7rem 1rem; display:flex; gap:.6rem; align-items:center; flex-wrap:wrap }
+
 /* ---- layout con barra lateral ---- */
 .app { display:flex; min-height:100vh }
 .lateral { width:240px; flex-shrink:0; position:sticky; top:0; height:100vh; height:100dvh; overflow-y:auto; display:flex; flex-direction:column; gap:.3rem; padding:1rem .8rem; color:#e8edf8; background:linear-gradient(180deg,#0f2350,#16306b) }
@@ -65,6 +93,7 @@ h2, h3 { color:var(--texto) }
   .caja.ancha { margin:.6rem 0; padding:1rem; max-width:100% }
   .fila { flex-wrap:wrap } .fila input { flex:1 1 100% } .fila .btn { flex:1 }
   .tabla-fichas th:nth-child(n+3), .tabla-fichas td:nth-child(n+3) { display:none }
+  .modal { max-width:100% }
   .tabla-fichas td { white-space:normal; word-break:break-word }
   .solo-movil { display:block; font-size:.72rem; margin-top:.15rem }
   .titulo-fila { flex-wrap:wrap }

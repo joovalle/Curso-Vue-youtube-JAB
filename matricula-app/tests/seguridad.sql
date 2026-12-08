@@ -28,6 +28,9 @@ do $$ declare n int; begin
   begin perform public.guardar_ficha('88888888-8', '{"nombre":"x"}');
     insert into res(prueba, ok, detalle) values ('anon: no ejecuta guardar_ficha', false, 'EJECUTÓ');
   exception when others then insert into res(prueba, ok, detalle) values ('anon: no ejecuta guardar_ficha', true, sqlerrm); end;
+  begin perform public.eliminar_ficha('99999999-9');
+    insert into res(prueba, ok, detalle) values ('anon: no ejecuta eliminar_ficha', false, 'EJECUTÓ');
+  exception when others then insert into res(prueba, ok, detalle) values ('anon: no ejecuta eliminar_ficha', true, sqlerrm); end;
   begin perform public.es_autorizado();
     insert into res(prueba, ok, detalle) values ('anon: no ejecuta es_autorizado', false, 'EJECUTÓ');
   exception when others then insert into res(prueba, ok, detalle) values ('anon: no ejecuta es_autorizado', true, sqlerrm); end;
@@ -61,6 +64,9 @@ do $$ declare n int; begin
   begin select count(*) into n from public.usuarios_autorizados;
     insert into res(prueba, ok, detalle) values ('intruso: no ve lista de autorizados', n = 0, 'filas: ' || n);
   exception when insufficient_privilege then insert into res(prueba, ok, detalle) values ('intruso: no ve lista de autorizados', true, 'permiso denegado'); end;
+  begin
+    insert into res(prueba, ok, detalle) values ('intruso: eliminar_ficha no tiene efecto', public.eliminar_ficha('99999999-9') is null, '');
+  exception when others then insert into res(prueba, ok, detalle) values ('intruso: eliminar_ficha no tiene efecto', true, sqlerrm); end;
   insert into res(prueba, ok, detalle) values ('intruso: es_autorizado() = false', public.es_autorizado() = false, '');
 end $$;
 reset role;
@@ -89,6 +95,24 @@ do $$ declare n int; r public.fichas; h int; begin
   insert into res(prueba, ok, detalle) values ('autorizado: queda registrado quién editó', r.actualizado_por = lower((select ok_email from ctx)), coalesce(r.actualizado_por, 'NULL'));
   select count(*) into h from public.fichas_historial where rut = '77777777-7';
   insert into res(prueba, ok, detalle) values ('autorizado: cada cambio queda en el historial', h = 2, 'entradas: ' || h);
+  -- Papelera
+  select count(*) into n from public.fichas where rut = '99999999-9' and eliminada_en is null;
+  insert into res(prueba, ok, detalle) values ('el intruso NO logró eliminar la ficha 99999999-9', n = 1, '');
+  r := public.eliminar_ficha('77777777-7');
+  insert into res(prueba, ok, detalle) values ('autorizado: eliminar manda a la papelera (no borra)', r.eliminada_en is not null and r.rut = '77777777-7', '');
+  insert into res(prueba, ok, detalle) values ('autorizado: queda registrado quién eliminó', r.eliminada_por = lower((select ok_email from ctx)), coalesce(r.eliminada_por,'NULL'));
+  r := public.guardar_ficha('77777777-7', '{"nombre":"NO DEBE CAMBIAR"}');
+  insert into res(prueba, ok, detalle) values ('autorizado: una ficha en la papelera no se puede editar', r.rut is null, '');
+  update public.fichas set eliminada_por = 'otra.persona@ejemplo.com' where rut = '77777777-7';
+  select count(*) into n from public.fichas where rut = '77777777-7' and eliminada_por = lower((select ok_email from ctx));
+  insert into res(prueba, ok, detalle) values ('autorizado: no puede falsificar quién eliminó', n = 1, '');
+  select count(*) into n from public.fichas_historial where rut = '77777777-7' and accion = 'eliminación';
+  insert into res(prueba, ok, detalle) values ('autorizado: la eliminación queda en el historial', n = 1, '');
+  r := public.restaurar_ficha('77777777-7');
+  insert into res(prueba, ok, detalle) values ('autorizado: restaurar saca de la papelera', r.eliminada_en is null and r.rut = '77777777-7', '');
+  insert into res(prueba, ok, detalle) values ('autorizado: ficha restaurada conserva sus datos', r.datos->>'nombre' = 'Ana María', r.datos::text);
+  select count(*) into n from public.fichas_historial where rut = '77777777-7' and accion = 'restauración';
+  insert into res(prueba, ok, detalle) values ('autorizado: la restauración queda en el historial', n = 1, '');
   begin delete from public.fichas where rut = '77777777-7';
     get diagnostics n = row_count;
     insert into res(prueba, ok, detalle) values ('autorizado: NO puede borrar fichas', n = 0, 'filas borradas: ' || n);

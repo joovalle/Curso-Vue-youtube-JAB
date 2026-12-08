@@ -26,35 +26,52 @@
       vacían N° matrícula, curso nuevo y "Atiende matrícula". Revisen y corrijan lo que haya cambiado (dirección, teléfonos, etc.) y vuelvan a imprimir.
       El año del título se cambia en el código (<code>src/campos.js</code>).</p>
 
-    <h3>6. Base de datos y respaldo</h3>
+    <h3>6. Estado del alumno</h3>
+    <p>Arriba de cada ficha hay un recuadro con el <b>estado actual</b> y una frase que lo resume, por ejemplo:
+      <i>"Juan Pérez está matriculado/a."</i> o <i>"Juanita Pilsen se encuentra retirado/a con fecha 24 de febrero de 2027."</i></p>
+    <ul>
+      <li><span class="badge e-pendiente">Pendiente</span> aún falta algo: la ficha lista los datos que faltan (curso, N° matrícula, apoderado, etc.). Es el estado de toda ficha nueva.</li>
+      <li><span class="badge e-matriculado">Matriculado</span> matrícula completa.</li>
+      <li><span class="badge e-retirado">Retirado</span> el alumno dejó el establecimiento.</li>
+      <li><span class="badge e-expulsado">Expulsado</span> cancelación de matrícula por medida disciplinaria.</li>
+    </ul>
+    <p>Al cambiar el estado, la <b>fecha</b> se pone sola con el día de hoy; corrígela si el hecho ocurrió otro día. Usa "Observación / motivo" para anotar la razón.
+      El estado también aparece en la lista de Fichas y en Base de datos, donde puedes filtrar por estado con los botones de colores.</p>
+
+    <h3>7. Eliminar una ficha y la papelera</h3>
+    <p>En <b>Base de datos</b>, el icono de papelera 🗑 al final de cada fila elimina la ficha. Se pide escribir <b>ELIMINAR</b> para confirmar.
+      La ficha <b>no se destruye</b>: pasa a la <b>papelera</b> (botón "Ver papelera"), desde donde se puede <b>Restaurar</b> con todos sus datos.
+      Mientras está en la papelera no se ve en el resto de la aplicación ni se puede editar. Quién eliminó o restauró queda registrado en <b>Actividad</b>.</p>
+    <p>El borrado definitivo, sin vuelta atrás, solo lo hace el administrador desde Supabase.</p>
+
+    <h3>8. Base de datos y respaldo</h3>
     <p>En <b>Base de datos</b> ves todas las fichas en una tabla, puedes filtrar y <b>descargar un CSV</b> (se abre en Excel).
       Haz un respaldo cada cierto tiempo, por ejemplo al terminar cada semana de matrículas.
       Guarda el archivo en un lugar privado: contiene datos de menores.</p>
 
-    <h3>7. Actividad</h3>
+    <h3>9. Actividad</h3>
     <p>Muestra quién modificó qué ficha y cuándo. Sirve para saber a quién consultar si algo cambió por error.
-      Nada se borra: cada cambio queda registrado.</p>
+      Incluye ediciones, eliminaciones y restauraciones. El historial nunca se borra.</p>
 
     <h3>Fichas de prueba (datos ficticios)</h3>
     <p>Para practicar sin riesgo hay 5 fichas inventadas. Los nombres dicen "PRUEBA" y los datos no corresponden a personas reales:</p>
     <table class="tabla">
       <thead><tr><th>RUT</th><th>Estudiante</th><th>Curso</th></tr></thead>
       <tbody>
-        <tr><td>11.111.111-1</td><td>Alumno Prueba Uno</td><td>1° Medio A</td></tr>
-        <tr><td>22.222.222-2</td><td>Alumna Prueba Dos</td><td>1° Medio B</td></tr>
-        <tr><td>33.333.333-3</td><td>Alumno Prueba Tres</td><td>2° Medio C</td></tr>
-        <tr><td>44.444.444-4</td><td>Alumna Prueba Cuatro</td><td>3° Medio A</td></tr>
-        <tr><td>55.555.555-5</td><td>Alumno Prueba Cinco</td><td>4° Medio B</td></tr>
+        <tr><td>11.111.111-1</td><td>Alumno Prueba Uno</td><td>1° Medio A · Matriculado</td></tr>
+        <tr><td>22.222.222-2</td><td>Alumna Prueba Dos</td><td>1° Medio B · Matriculada</td></tr>
+        <tr><td>33.333.333-3</td><td>Alumno Prueba Tres</td><td>2° Medio C · Retirado (24 de febrero de 2027)</td></tr>
+        <tr><td>44.444.444-4</td><td>Alumna Prueba Cuatro</td><td>3° Medio A · Expulsada (10 de marzo de 2027)</td></tr>
+        <tr><td>55.555.555-5</td><td>Alumno Prueba Cinco</td><td>4° Medio B · Pendiente (falta certificado)</td></tr>
       </tbody>
     </table>
     <p>Úsalas para ensayar la <b>edición simultánea</b>: dos personas abren el mismo RUT, una escribe en "Celular" y la otra en
       "Alergias". Ambas deben ver el cambio del otro en pocos segundos, y ninguno debe perder lo suyo.
       Prueba también <b>Imprimir / PDF</b>, el filtro de <b>Base de datos</b> y la descarga del CSV.</p>
-    <p><b>Antes de empezar el proceso real</b> hay que borrarlas (la aplicación no puede borrar, a propósito):
-      el administrador ejecuta el archivo <code>supabase/borrar_prueba.sql</code> en el SQL Editor de Supabase.
-      Las fichas reales no se ven afectadas.</p>
+    <p>Practica también <b>eliminar y restaurar</b> con ellas. <b>Antes de empezar el proceso real</b> hay que quitarlas del todo:
+      el administrador ejecuta <code>supabase/borrar_prueba.sql</code> en el SQL Editor de Supabase. Las fichas reales no se ven afectadas.</p>
 
-    <h3>8. Seguridad</h3>
+    <h3>10. Seguridad</h3>
     <ul>
       <li>No compartas tu contraseña ni la anotes en lugares visibles.</li>
       <li>Cierra sesión (<b>Salir</b>) si usas un computador que no es tuyo. La sesión también se cierra sola tras 30 min sin actividad.</li>

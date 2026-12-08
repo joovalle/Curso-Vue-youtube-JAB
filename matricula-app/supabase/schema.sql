@@ -36,7 +36,9 @@ create table if not exists public.fichas (
   datos          jsonb not null default '{}'::jsonb,
   creado_en      timestamptz not null default now(),
   actualizado_en timestamptz not null default now(),
-  actualizado_por text
+  actualizado_por text,
+  eliminada_en   timestamptz,        -- papelera: la ficha no se borra, se oculta
+  eliminada_por  text
 );
 alter table public.fichas enable row level security;
 
@@ -54,7 +56,8 @@ create table if not exists public.fichas_historial (
   rut           text not null,
   datos_previos jsonb not null,
   cambiado_por  text,
-  cambiado_en   timestamptz not null default now()
+  cambiado_en   timestamptz not null default now(),
+  accion        text not null default 'edición'
 );
 alter table public.fichas_historial enable row level security;
 create policy historial_select on public.fichas_historial for select to authenticated
@@ -66,13 +69,29 @@ returns trigger
 language plpgsql security definer
 set search_path = public
 as $$
+declare
+  v_accion text;
+  v_email  text := lower(auth.jwt() ->> 'email');
 begin
-  if new.datos is distinct from old.datos then
-    insert into public.fichas_historial (rut, datos_previos, cambiado_por)
-    values (old.rut, old.datos, lower(auth.jwt() ->> 'email'));
+  -- Papelera: quién y cuándo se elimina / restaura (no se puede falsificar desde la app)
+  if new.eliminada_en is distinct from old.eliminada_en then
+    if new.eliminada_en is null then
+      new.eliminada_por := null;  v_accion := 'restauración';
+    else
+      new.eliminada_en := now();  new.eliminada_por := v_email;  v_accion := 'eliminación';
+    end if;
+  else
+    new.eliminada_en  := old.eliminada_en;
+    new.eliminada_por := old.eliminada_por;
+  end if;
+  if v_accion is null and new.datos is distinct from old.datos then v_accion := 'edición'; end if;
+
+  if v_accion is not null then
+    insert into public.fichas_historial (rut, datos_previos, cambiado_por, accion)
+    values (old.rut, old.datos, v_email, v_accion);
   end if;
   new.actualizado_en := now();
-  new.actualizado_por := lower(auth.jwt() ->> 'email');
+  new.actualizado_por := v_email;
   new.rut := old.rut;            -- el RUT (clave) no se puede cambiar
   new.creado_en := old.creado_en;
   return new;
@@ -109,12 +128,41 @@ begin
   end if;
   insert into public.fichas (rut, datos) values (p_rut, p_cambios)
   on conflict (rut) do update set datos = public.fichas.datos || excluded.datos
+    where public.fichas.eliminada_en is null     -- una ficha en la papelera no se edita
   returning * into r;
   return r;
 end;
 $$;
 revoke all on function public.guardar_ficha(text, jsonb) from public, anon;
 grant execute on function public.guardar_ficha(text, jsonb) to authenticated;
+
+-- 4b) Eliminar (a la papelera) y restaurar. No hay borrado definitivo desde la app.
+create or replace function public.eliminar_ficha(p_rut text)
+returns public.fichas
+language plpgsql security invoker
+set search_path = public
+as $$
+declare r public.fichas;
+begin
+  update public.fichas set eliminada_en = now() where rut = p_rut and eliminada_en is null
+  returning * into r;
+  return r;
+end;
+$$;
+create or replace function public.restaurar_ficha(p_rut text)
+returns public.fichas
+language plpgsql security invoker
+set search_path = public
+as $$
+declare r public.fichas;
+begin
+  update public.fichas set eliminada_en = null where rut = p_rut and eliminada_en is not null
+  returning * into r;
+  return r;
+end;
+$$;
+revoke all on function public.eliminar_ficha(text), public.restaurar_ficha(text) from public, anon;
+grant execute on function public.eliminar_ficha(text), public.restaurar_ficha(text) to authenticated;
 
 -- 5) Tiempo real: los demás ven los cambios al instante -------------------
 alter publication supabase_realtime add table public.fichas;

@@ -94,6 +94,12 @@ export const SECCIONES = [
   },
 ]
 
+export const ESTADO_CAMPOS = [
+  { k: 'estado', label: 'Estado', type: 'select', opciones: ['Pendiente', 'Matriculado', 'Retirado', 'Expulsado'], def: 'Pendiente' },
+  t('estado_fecha', 'Fecha del estado', { type: 'date' }),
+  t('estado_obs', 'Observación / motivo'),
+]
+
 export const CABECERA = [
   t('fecha', 'Fecha', { type: 'date' }),
   t('n_matricula', 'N° matrícula'),
@@ -103,7 +109,7 @@ export const CABECERA = [
 export const EXTRA = [t('atiende', 'Atiende matrícula', { span: 12 })]
 
 export function todosLosCampos() {
-  const out = [...CABECERA, ...EXTRA]
+  const out = [...CABECERA, ...EXTRA, ...ESTADO_CAMPOS]
   for (const s of SECCIONES) {
     if (s.campos) out.push(...s.campos)
     for (const sub of s.subs ?? []) out.push(...sub.campos)

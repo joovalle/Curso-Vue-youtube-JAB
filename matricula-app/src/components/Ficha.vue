@@ -1,8 +1,9 @@
 <script setup>
-import { ref, reactive, onMounted, onUnmounted } from 'vue'
+import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import { supabase } from '../supabase'
 import { formatearRut } from '../rut'
-import { SECCIONES, CABECERA, EXTRA, ANIO_MATRICULA, valoresIniciales, sanear } from '../campos'
+import { SECCIONES, CABECERA, EXTRA, ESTADO_CAMPOS, ANIO_MATRICULA, valoresIniciales, sanear } from '../campos'
+import { resumenEstado, faltantes, claseEstado } from '../estado'
 
 const props = defineProps({ rut: String, email: String })
 const emit = defineEmits(['cerrar'])
@@ -91,6 +92,12 @@ async function guardar() {
     timer = setTimeout(guardar, 4000)
     return
   }
+  if (!data) { // la ficha está en la papelera: no se edita
+    claves.forEach((k) => sucios.add(k))
+    detalleError.value = 'Esta ficha está en la papelera. Restáurala para poder editarla.'
+    estado.value = 'error'
+    return
+  }
   existe.value = true
   meta.value = data
   aplicarRemoto(data.datos, false)
@@ -132,6 +139,20 @@ onUnmounted(() => {
   if (canal) supabase.removeChannel(canal)
 })
 
+const resumen = computed(() => resumenEstado(datos))
+const falta = computed(() => faltantes(datos))
+const hoyISO = () => new Date().toISOString().slice(0, 10)
+function cambioEstado() {
+  datos.estado_fecha = hoyISO()
+  cambio('estado'); cambio('estado_fecha')
+}
+async function restaurar() {
+  const { data, error } = await supabase.rpc('restaurar_ficha', { p_rut: props.rut })
+  if (error || !data) { detalleError.value = error ? `${error.message}${error.code ? ` (${error.code})` : ''}` : 'No se pudo restaurar'; return }
+  detalleError.value = ''
+  meta.value = data
+}
+
 const textoEstado = {
   cargando: 'Cargando…', guardado: '✓ Guardado', pendiente: 'Cambios sin guardar…',
   guardando: 'Guardando…', error: '⚠ Problema al guardar o conectar',
@@ -147,7 +168,7 @@ const fechaHora = (s) => (s ? new Date(s).toLocaleString('es-CL', { dateStyle: '
       <span v-if="otros.length" class="otros">👥 También aquí: {{ otros.join(', ') }}</span>
       <span class="grow"></span>
       <span v-if="meta.actualizado_en" class="muted">Última edición: {{ fechaHora(meta.actualizado_en) }} · {{ meta.actualizado_por }}</span>
-      <button class="btn sec" @click="nuevoProceso">Actualizar para {{ ANIO_MATRICULA }}</button>
+      <button class="btn sec" :disabled="!!meta.eliminada_en" @click="nuevoProceso">Actualizar para {{ ANIO_MATRICULA }}</button>
       <button class="btn" @click="imprimir">🖨 Imprimir / PDF</button>
     </div>
 
@@ -155,6 +176,31 @@ const fechaHora = (s) => (s ? new Date(s).toLocaleString('es-CL', { dateStyle: '
       <b>{{ listo ? 'No se pudo guardar.' : 'No se pudo abrir la ficha.' }}</b> Detalle técnico: <code>{{ detalleError }}</code>
       <button v-if="!listo" class="btn" @click="cargar">Reintentar</button>
     </div>
+    <div v-if="meta.eliminada_en" class="caja-papelera no-print">
+      🗑 <b>Esta ficha está en la papelera</b> (eliminada por {{ meta.eliminada_por }}) y no se puede editar.
+      <button class="btn" @click="restaurar">Restaurar ficha</button>
+    </div>
+
+    <fieldset class="sin-borde" :disabled="!!meta.eliminada_en">
+    <section v-if="listo" class="panel-estado no-print">
+      <div class="estado-cab">
+        <span class="badge" :class="claseEstado(datos.estado)">{{ datos.estado || 'Pendiente' }}</span>
+        <strong>{{ resumen }}</strong>
+      </div>
+      <div class="grid">
+        <label v-for="c in ESTADO_CAMPOS" :key="c.k" class="campo s4" :class="{ nuevo: remotoReciente[c.k] }">
+          <span>{{ c.label }}</span>
+          <select v-if="c.type === 'select'" v-model="datos[c.k]" @change="cambioEstado">
+            <option v-for="o in c.opciones" :key="o" :value="o">{{ o }}</option>
+          </select>
+          <input v-else v-model="datos[c.k]" :type="c.type" maxlength="500" @input="cambio(c.k)" />
+        </label>
+      </div>
+      <p v-if="falta.length && !['Retirado', 'Expulsado'].includes(datos.estado)" class="falta">
+        ⚠ Datos que faltan: {{ falta.join(', ') }}.
+      </p>
+    </section>
+
     <article v-if="listo" class="hoja">
       <header class="encabezado">
         <img src="/logo.png" alt="Escudo del liceo" class="logo-ficha" />
@@ -208,5 +254,6 @@ const fechaHora = (s) => (s ? new Date(s).toLocaleString('es-CL', { dateStyle: '
       </div>
       <p class="rut-pie">RUT estudiante: {{ formatearRut(rut) }}</p>
     </article>
+    </fieldset>
   </main>
 </template>

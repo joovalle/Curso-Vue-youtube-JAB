@@ -27,7 +27,10 @@ El botón **Actualizar para 2027** deja la ficha lista para el siguiente proceso
 ## Backups
 Plan gratis de Supabase no hace backups descargables: exporta de vez en cuando (Table Editor → fichas → Export CSV) o pasa a Pro.
 
+## Actualizar una base ya instalada
+`supabase/migracion_papelera.sql` agrega la papelera (eliminar/restaurar) y el tipo de acción en el historial. Es segura de ejecutar varias veces. Hay que correrla **antes** de publicar la versión de la app que la usa.
+
 ## Pruebas y datos de ejemplo
-- `tests/seguridad.sql`: 27 pruebas automáticas de permisos (anónimo, intruso con sesión, usuario autorizado). Pegar en el SQL Editor; no deja datos (termina en ROLLBACK). Todas deben decir `ok = true`.
+- `tests/seguridad.sql`: 38 pruebas automáticas de permisos (anónimo, intruso con sesión, usuario autorizado). Pegar en el SQL Editor; no deja datos (termina en ROLLBACK). Todas deben decir `ok = true`.
 - `supabase/datos_prueba.sql`: crea 5 fichas ficticias. `supabase/borrar_prueba.sql`: las elimina (y permite borrar una ficha por RUT).
 - `npm test`: pruebas del validador de RUT.
