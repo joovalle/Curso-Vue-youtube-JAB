@@ -2,6 +2,19 @@
   <main class="caja ancha texto-ayuda">
     <h2>Instructivo de uso</h2>
 
+    <h3>Antes de empezar: el menú</h3>
+    <p>A la izquierda está el menú (en el celular se abre con el botón de las tres rayas ☰ arriba a la izquierda):</p>
+    <ul>
+      <li><b>Fichas:</b> buscar o crear una ficha por RUT, con el estado de cada alumno.</li>
+      <li><b>Base de datos:</b> todas las fichas en una tabla, con filtros por estado, papelera y descarga en CSV.</li>
+      <li><b>Actividad:</b> quién editó, eliminó o restauró fichas, y cuándo.</li>
+      <li><b>Instructivo:</b> esta guía.</li>
+      <li><b>Modo oscuro / claro:</b> cambia los colores de la pantalla. Se recuerda en ese dispositivo y no afecta lo que se imprime.</li>
+      <li><b>Salir:</b> cierra tu sesión. Úsalo siempre en computadores compartidos.</li>
+    </ul>
+    <p>La aplicación funciona igual en computador y en celular: en el celular la tabla de fichas muestra solo RUT, nombre y estado,
+      y la tabla completa de Base de datos se desliza hacia los lados.</p>
+
     <h3>1. Abrir o crear una ficha</h3>
     <p>En <b>Fichas</b> escribe el RUT del estudiante (con o sin puntos) y pulsa <b>Abrir / Crear</b>.
       Si el RUT ya existe, la ficha aparece rellena. Si no existe, se crea en blanco al empezar a escribir.
@@ -45,7 +58,9 @@
     <p>El borrado definitivo, sin vuelta atrás, solo lo hace el administrador desde Supabase.</p>
 
     <h3>8. Base de datos y respaldo</h3>
-    <p>En <b>Base de datos</b> ves todas las fichas en una tabla, puedes filtrar y <b>descargar un CSV</b> (se abre en Excel).
+    <p>En <b>Base de datos</b> ves todas las fichas en una tabla con su <b>estado</b> (y la fecha, si está retirado o expulsado).
+      Arriba hay botones de colores con el conteo por estado: púlsalos para filtrar (por ejemplo, ver solo los <b>Pendientes</b> y completarlos),
+      y el cuadro de texto filtra por cualquier dato. Con <b>Descargar CSV</b> obtienes un archivo para Excel que respeta los filtros aplicados e incluye el estado.
       Haz un respaldo cada cierto tiempo, por ejemplo al terminar cada semana de matrículas.
       Guarda el archivo en un lugar privado: contiene datos de menores.</p>
 
@@ -83,6 +98,8 @@
     <ul>
       <li><b>"Error al guardar"</b>: verifica internet; si persiste, copia el mensaje que aparece y avisa al administrador.</li>
       <li><b>Un dato no se actualiza</b>: recarga la página (Ctrl + F5). Lo que ya dice "Guardado" no se pierde.</li>
+      <li><b>"Esta ficha está en la papelera"</b>: alguien la eliminó. Pulsa <b>Restaurar ficha</b> (o ve a Base de datos → Ver papelera) para volver a editarla.</li>
+      <li><b>No encuentro una ficha en la lista</b>: puede estar en la papelera, o el filtro de estado está activo; pulsa "Todos".</li>
       <li><b>"RUT inválido"</b>: revisa el dígito verificador (el último). Las K van en mayúscula o minúscula, da igual.</li>
     </ul>
   </main>
