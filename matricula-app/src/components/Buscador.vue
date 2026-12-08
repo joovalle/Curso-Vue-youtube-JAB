@@ -50,17 +50,17 @@ const fecha = (s) => new Date(s).toLocaleString('es-CL', { dateStyle: 'short', t
 
     <h3>Fichas guardadas ({{ recientes.length }})</h3>
     <input v-model="filtro" placeholder="Filtrar por nombre o RUT…" />
-    <table class="tabla">
+    <div class="scroll-x"><table class="tabla tabla-fichas">
       <thead><tr><th>RUT</th><th>Estudiante</th><th>Última edición</th><th>Por</th></tr></thead>
       <tbody>
         <tr v-for="f in lista" :key="f.rut" @click="emit('abrir', f.rut)">
           <td>{{ formatearRut(f.rut) }}</td>
-          <td>{{ f.nombre }}</td>
+          <td>{{ f.nombre }}<small class="solo-movil muted">{{ fecha(f.actualizado_en) }} · {{ f.actualizado_por }}</small></td>
           <td>{{ fecha(f.actualizado_en) }}</td>
           <td>{{ f.actualizado_por }}</td>
         </tr>
         <tr v-if="!lista.length"><td colspan="4" class="muted">Sin resultados</td></tr>
       </tbody>
-    </table>
+    </table></div>
   </main>
 </template>

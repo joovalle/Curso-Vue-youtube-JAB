@@ -25,7 +25,7 @@ label { display:flex; flex-direction:column; gap:.25rem; font-size:.85rem }
 input, select { font:inherit; color:var(--texto); padding:.5rem .6rem; border:1px solid var(--borde); border-radius:8px; background:var(--campo); width:100%; }
 input::placeholder { color:var(--muted) }
 input:focus, select:focus { outline:2px solid var(--azul); outline-offset:-1px }
-.btn { display:inline-flex; align-items:center; gap:.4rem; background:var(--azul); color:#fff; border:0; padding:.55rem 1rem; border-radius:8px; cursor:pointer; font:inherit; white-space:nowrap }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; background:var(--azul); color:#fff; border:0; padding:.55rem 1rem; border-radius:8px; cursor:pointer; font:inherit; white-space:nowrap }
 .btn.sec { background:var(--btn-sec); color:var(--texto) }
 .btn:disabled { opacity:.6 }
 .fila { display:flex; gap:.6rem; align-items:center }
@@ -49,15 +49,25 @@ h2, h3 { color:var(--texto) }
 .lateral button:hover { background:#ffffff14 }
 .lateral nav button.activo { background:#ffffff22; box-shadow:inset 3px 0 0 var(--oro); font-weight:600 }
 .usuario-lat { font-size:.72rem; color:#aab8d8; padding:.2rem .7rem; word-break:break-all }
-.contenido { flex:1; min-width:0; padding:0 .8rem 2rem }
+.contenido { flex:1; min-width:0; padding:0 .8rem 2rem; overflow-x:clip }
 .topmovil { display:none }
 .velo { display:none }
 @media (max-width:900px) {
-  .lateral { position:fixed; z-index:30; left:0; transform:translateX(-100%); transition:transform .2s; box-shadow:0 0 40px #0008 }
-  .lateral.abierto { transform:none }
+  .lateral { position:fixed; z-index:30; left:0; transform:translateX(-100%); transition:transform .2s }
+  .lateral.abierto { transform:none; box-shadow:0 0 40px #0008 }
   .velo { display:block; position:fixed; inset:0; background:#0008; z-index:20 }
   .topmovil { display:flex; align-items:center; gap:.6rem; padding:.6rem 0 }
   .topmovil img { height:28px } .topmovil .hamb { background:var(--card); border:1px solid var(--borde); color:var(--texto); border-radius:8px; padding:.35rem .5rem; display:flex }
+}
+
+.solo-movil { display:none }
+@media (max-width:700px) {
+  .caja.ancha { margin:.6rem 0; padding:1rem; max-width:100% }
+  .fila { flex-wrap:wrap } .fila input { flex:1 1 100% } .fila .btn { flex:1 }
+  .tabla-fichas th:nth-child(n+3), .tabla-fichas td:nth-child(n+3) { display:none }
+  .tabla-fichas td { white-space:normal; word-break:break-word }
+  .solo-movil { display:block; font-size:.72rem; margin-top:.15rem }
+  .titulo-fila { flex-wrap:wrap }
 }
 
 /* ---- ficha ---- */
