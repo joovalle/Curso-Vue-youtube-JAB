@@ -84,7 +84,7 @@ async function entrar() {
 </template>
 
 <style scoped>
-.pantalla { min-height:100vh; display:grid; place-items:center; padding:1rem;
+.pantalla { color-scheme:light; min-height:100vh; display:grid; place-items:center; padding:1rem;
   background: radial-gradient(circle at 15% 10%, #2b4f9e 0, transparent 45%), radial-gradient(circle at 90% 90%, #e8a31733 0, transparent 40%), linear-gradient(135deg,#0f2350,#1b3a7a 60%,#274a94); }
 .tarjeta { width:min(880px,100%); display:grid; grid-template-columns:1fr 1.1fr; background:#fff; border-radius:20px; overflow:hidden; box-shadow:0 30px 70px #0008; }
 .marca { background:linear-gradient(160deg,#16306b,#0f2350); color:#fff; padding:2.5rem 2rem; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:.6rem; position:relative; overflow:hidden; }
@@ -97,7 +97,10 @@ async function entrar() {
 h1 { margin:0; font-size:1.7rem; color:#0f2350 }
 .sub { margin:0 0 .4rem; color:#6b7280 }
 .campo-login { gap:.35rem; font-size:.85rem; font-weight:600; color:#334155 }
-.campo-login input { padding:.75rem .9rem; border:1.5px solid #d5dbe6; border-radius:10px; font-size:1rem; background:#f8fafc; transition:.15s }
+.sub, .pie { -webkit-text-fill-color:currentColor }
+.campo-login input { padding:.75rem .9rem; border:1.5px solid #cbd5e1; border-radius:10px; font-size:1rem; background:#f8fafc; color:#0f172a; -webkit-text-fill-color:#0f172a; caret-color:#1b3a7a; transition:.15s; color-scheme:light }
+.campo-login input::placeholder { color:#94a3b8; -webkit-text-fill-color:#94a3b8; opacity:1 }
+.campo-login input:-webkit-autofill, .campo-login input:-webkit-autofill:focus { -webkit-text-fill-color:#0f172a; box-shadow:0 0 0 1000px #f8fafc inset; caret-color:#0f172a }
 .campo-login input:focus { outline:none; border-color:#1b3a7a; background:#fff; box-shadow:0 0 0 4px #1b3a7a22 }
 .con-ojo { position:relative } .con-ojo input { padding-right:5.2rem }
 .ojo { position:absolute; right:.4rem; top:50%; transform:translateY(-50%); background:none; border:0; color:#1b3a7a; font-weight:600; font-size:.8rem; cursor:pointer; padding:.4rem .6rem; border-radius:6px }
