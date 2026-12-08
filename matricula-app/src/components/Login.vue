@@ -26,7 +26,14 @@ async function entrar() {
   if (e) {
     fallos++
     if (fallos >= 5) { bloqueadoHasta = Date.now() + 30000; fallos = 0 }
-    error.value = 'Correo o contraseña incorrectos.' // mensaje genérico a propósito
+    const msg = String(e.message || '').toLowerCase()
+    if (msg.includes('not confirmed')) {
+      error.value = 'Tu cuenta aún no está confirmada. Pide que la confirmen en Supabase (Authentication > Users).'
+    } else if (e.status === 400 && msg.includes('invalid login')) {
+      error.value = 'Correo o contraseña incorrectos.' // genérico a propósito
+    } else {
+      error.value = `No se pudo conectar con el servidor de acceso (${e.status ?? 'red'}). Revisa la configuración de Supabase en Vercel.`
+    }
     return
   }
   clave.value = ''
