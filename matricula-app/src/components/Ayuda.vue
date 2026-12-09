@@ -8,6 +8,7 @@
       <li><b>Fichas:</b> buscar o crear una ficha por RUT, con el estado de cada alumno.</li>
       <li><b>Base de datos:</b> todas las fichas en una tabla, con filtros por estado, papelera y descarga en Excel.</li>
       <li><b>Actividad:</b> quién editó, eliminó o restauró fichas, y cuándo.</li>
+      <li><b>Asistencia, Calificaciones, Cursos y estudiantes, Reportes:</b> el módulo de asistencia y notas (ver la sección <b>Asistencia y calificaciones</b> más abajo). Son otros estudiantes, separados de las fichas de matrícula.</li>
       <li><b>Instructivo:</b> esta guía.</li>
       <li><b>Modo oscuro / claro:</b> cambia los colores de la pantalla. Se recuerda en ese dispositivo y no afecta lo que se imprime.</li>
       <li><b>Salir:</b> cierra tu sesión. Úsalo siempre en computadores compartidos.</li>
@@ -109,6 +110,45 @@
     <p>Practica también <b>eliminar y restaurar</b> con ellas. <b>Antes de empezar el proceso real</b> hay que quitarlas del todo:
       el administrador ejecuta <code>supabase/borrar_prueba.sql</code> en el SQL Editor de Supabase. Las fichas reales no se ven afectadas.</p>
 
+    <h3>Asistencia y calificaciones (módulo aparte)</h3>
+    <p>Este módulo es <b>independiente de las fichas de matrícula</b>: sus estudiantes se organizan por <b>curso</b> (1A, 2B…) y no tienen que ser los mismos que se matriculan.
+      Usa el mismo acceso y la misma seguridad. En todas sus pantallas, arriba hay <b>botones con los cursos</b> (con el número de estudiantes); al tocar uno se muestran solo los de ese curso, y el curso elegido se mantiene al cambiar de pantalla.</p>
+
+    <h3>A. Cursos y estudiantes: crear un curso y cargar su lista</h3>
+    <ol>
+      <li>En <b>Cursos y estudiantes</b> pulsa <b>+ Curso</b>, escribe el nombre (por ejemplo <b>1A</b>) y el año, y <b>Crear curso</b>.</li>
+      <li>Abre tu Excel con la nómina, <b>copia las columnas RUT y Nombre</b> (una persona por fila) y <b>pégalas</b> en el recuadro. El sistema revisa los RUT, pone los nombres en mayúsculas y te avisa las líneas con problemas. Pulsa <b>Agregar estudiantes</b>.</li>
+      <li>Cada curso admite <b>hasta 40 estudiantes activos</b>. Si un RUT ya estaba en el curso, se omite.</li>
+    </ol>
+    <p>En la tabla puedes <b>corregir un nombre</b> (escribe y sal del cuadro), <b>Retirar</b> a un estudiante (deja de aparecer en las listas del día y libera su cupo, pero <b>conserva su asistencia y notas</b>; se puede <b>Reactivar</b>) o <b>Mover</b> a otro curso del mismo año.</p>
+
+    <h3>B. Asistencia diaria</h3>
+    <p>Elige el curso y la fecha (parte en el día de hoy; con ‹ › cambias de día). Para cada estudiante toca un botón:
+      <b>P</b> presente, <b>A</b> ausente, <b>J</b> ausencia justificada, <b>T</b> atraso (cuenta como presente). Se guarda sola.
+      Si te equivocas, toca otro botón, o <b>el mismo de nuevo para borrar la marca</b>.
+      <b>✓ Marcar todos presentes</b> marca a quienes aún no tienen registro ese día, y luego solo corriges a los que faltaron. No pisa lo que ya estaba marcado.</p>
+    <p>No se puede registrar asistencia de fechas futuras. Varias personas pueden pasar lista a la vez (incluso en el mismo curso): lo que marca una se ve en la pantalla de las demás.</p>
+
+    <h3>C. Calificaciones</h3>
+    <p>Elige el curso y la asignatura. Con <b>+ Evaluación</b> creas una columna (asignatura, nombre como “Prueba 1” y fecha). Luego escribe las notas en la grilla:</p>
+    <ul>
+      <li>Escala <b>1.0 a 7.0</b>. Escribe <b>5,5</b>, <b>5.5</b> o la forma rápida <b>55</b>. Fuera de escala, el sistema no la acepta.</li>
+      <li>Con <b>Enter</b> bajas al siguiente estudiante; con Tab pasas a la columna siguiente. Se guarda sola. Para dejar una nota en blanco, borra el contenido.</li>
+      <li>Las notas <b>bajo 4.0 salen en rojo</b>. El <b>Promedio</b> de cada estudiante es el promedio simple de las evaluaciones de esa asignatura, con un decimal. La última fila muestra el promedio del curso por evaluación.</li>
+      <li>El botón <b>Excel</b> descarga la grilla de esa asignatura con las notas como números.</li>
+    </ul>
+
+    <h3>D. Reportes</h3>
+    <p>Para el curso elegido muestra, por estudiante, los días registrados, presentes (P), atrasos (T), justificados (J) y ausentes (A), el <b>% de asistencia</b> y el <b>promedio general</b>; arriba, los totales del curso. Se puede descargar en Excel.</p>
+    <ul>
+      <li><b>% de asistencia</b> = (presentes + atrasos) ÷ días con registro. Las ausencias justificadas no suman al porcentaje. Se pinta de rojo bajo <b>85%</b> (referencia para la promoción).</li>
+      <li><b>Promedio general</b> = promedio simple de los promedios de cada asignatura (cuentan solo las asignaturas que tienen notas).</li>
+    </ul>
+
+    <h3>E. Qué se puede y qué no se puede borrar</h3>
+    <p>Igual que en las fichas, <b>desde la aplicación nadie puede borrar</b> cursos, estudiantes, asistencia ni notas: los estudiantes se <b>retiran</b> y las marcas o notas se corrigen o se dejan en blanco. Quién marcó cada asistencia o nota queda registrado en la base de datos.
+      El borrado definitivo, si hiciera falta, lo hace el administrador desde Supabase.</p>
+
     <h3>10. Seguridad</h3>
     <ul>
       <li>No compartas tu contraseña ni la anotes en lugares visibles.</li>
@@ -124,6 +164,9 @@
       <li><b>Completé todos los datos y la ficha sigue "Pendiente"</b>: es normal. El estado lo cambias tú a mano a <b>Matriculado</b> en el recuadro de arriba (ver sección 6).</li>
       <li><b>"Esta ficha está en la papelera"</b>: alguien la eliminó. Pulsa <b>Restaurar ficha</b> (o ve a Base de datos → Ver papelera) para volver a editarla.</li>
       <li><b>No encuentro una ficha en la lista</b>: puede estar en la papelera, o el filtro de estado está activo; pulsa "Todos".</li>
+      <li><b>"El curso ya tiene el máximo de estudiantes"</b>: cada curso admite 40 activos. Retira a quien ya no esté o revisa que no estés pegando la lista en el curso equivocado.</li>
+      <li><b>No puedo marcar asistencia de un día</b>: no se aceptan fechas futuras. Para días pasados, usa la fecha o las flechas ‹ ›.</li>
+      <li><b>Un estudiante no aparece en Asistencia o Calificaciones</b>: revisa que esté <b>Activo</b> en Cursos y estudiantes y que estés en su curso.</li>
       <li><b>"RUT inválido"</b>: revisa el dígito verificador (el último). Las K van en mayúscula o minúscula, da igual.</li>
     </ul>
   </main>

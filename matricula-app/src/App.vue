@@ -7,6 +7,10 @@ import Ficha from './components/Ficha.vue'
 import Datos from './components/Datos.vue'
 import Actividad from './components/Actividad.vue'
 import Ayuda from './components/Ayuda.vue'
+import Asistencia from './components/Asistencia.vue'
+import Calificaciones from './components/Calificaciones.vue'
+import Cursos from './components/Cursos.vue'
+import Reportes from './components/Reportes.vue'
 import Icono from './components/Icono.vue'
 
 const sesion = ref(null)
@@ -22,10 +26,18 @@ aplicarTema()
 function ir(v) { rutAbierto.value = null; vista.value = v; menuAbierto.value = false }
 function abrir(r) { rutAbierto.value = r; menuAbierto.value = false }
 const NAV = [
-  { v: 'fichas', t: 'Fichas', i: 'fichas' },
-  { v: 'datos', t: 'Base de datos', i: 'datos' },
-  { v: 'actividad', t: 'Actividad', i: 'actividad' },
-  { v: 'ayuda', t: 'Instructivo', i: 'ayuda' },
+  { grupo: 'Matrícula', items: [
+    { v: 'fichas', t: 'Fichas', i: 'fichas' },
+    { v: 'datos', t: 'Base de datos', i: 'datos' },
+    { v: 'actividad', t: 'Actividad', i: 'actividad' },
+  ] },
+  { grupo: 'Asistencia y notas', items: [
+    { v: 'asistencia', t: 'Asistencia', i: 'asistencia' },
+    { v: 'notas', t: 'Calificaciones', i: 'notas' },
+    { v: 'cursos', t: 'Cursos y estudiantes', i: 'cursos' },
+    { v: 'reportes', t: 'Reportes', i: 'reportes' },
+  ] },
+  { grupo: 'Ayuda', items: [{ v: 'ayuda', t: 'Instructivo', i: 'ayuda' }] },
 ]
 
 const INACTIVIDAD_MS = 30 * 60 * 1000
@@ -85,12 +97,15 @@ onUnmounted(() => {
     <aside class="lateral no-print" :class="{ abierto: menuAbierto }">
       <div class="marca-lat">
         <img src="/logo.png" alt="" />
-        <div><strong>Matrícula {{ 2027 }}</strong><small>Liceo Industrial J. A. Ríos</small></div>
+        <div><strong>Liceo Industrial</strong><small>Juan Antonio Ríos</small></div>
       </div>
       <nav>
-        <button v-for="n in NAV" :key="n.v" :class="{ activo: !rutAbierto && vista === n.v }" @click="ir(n.v)">
-          <Icono :n="n.i" /> {{ n.t }}
-        </button>
+        <template v-for="g in NAV" :key="g.grupo">
+          <div class="grupo-nav">{{ g.grupo }}</div>
+          <button v-for="n in g.items" :key="n.v" :class="{ activo: !rutAbierto && vista === n.v }" @click="ir(n.v)">
+            <Icono :n="n.i" /> {{ n.t }}
+          </button>
+        </template>
       </nav>
       <div class="grow"></div>
       <button class="tema" @click="alternarTema"><Icono :n="tema === 'oscuro' ? 'sol' : 'luna'" /> Modo {{ tema === 'oscuro' ? 'claro' : 'oscuro' }}</button>
@@ -101,12 +116,16 @@ onUnmounted(() => {
     <div class="contenido">
       <header class="topmovil no-print">
         <button class="hamb" @click="menuAbierto = true" aria-label="Abrir menú"><Icono n="menu" /></button>
-        <img src="/logo.png" alt="" /><strong>Ficha de Matrícula</strong>
+        <img src="/logo.png" alt="" /><strong>Liceo Industrial J. A. Ríos</strong>
       </header>
       <Ficha v-if="rutAbierto" :key="rutAbierto" :rut="rutAbierto" :email="sesion.user.email" @cerrar="rutAbierto = null" />
       <Buscador v-else-if="vista === 'fichas'" @abrir="abrir" />
       <Datos v-else-if="vista === 'datos'" @abrir="abrir" />
       <Actividad v-else-if="vista === 'actividad'" @abrir="abrir" />
+      <Asistencia v-else-if="vista === 'asistencia'" @ir="ir" />
+      <Calificaciones v-else-if="vista === 'notas'" @ir="ir" />
+      <Cursos v-else-if="vista === 'cursos'" />
+      <Reportes v-else-if="vista === 'reportes'" @ir="ir" />
       <Ayuda v-else />
     </div>
   </div>

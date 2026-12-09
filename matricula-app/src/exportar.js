@@ -7,12 +7,18 @@ export function construirHoja(cabeceras, filas) {
   const cab = cabeceras.map((h) => ({
     value: String(h), type: String, fontWeight: 'bold', textColor: '#FFFFFF', backgroundColor: '#1B3A7A', wrap: true, alignVertical: 'center',
   }))
-  const cuerpo = filas.map((f) => f.map((v) => {
+  // Texto -> celda de texto. Números (solo si se piden explícitamente) -> celda numérica, con formato opcional:
+  //   7 | { numero: 5.5, formato: '0.0' }.  Los números no pueden ser fórmulas, así que son seguros.
+  const celda = (v) => {
+    if (typeof v === 'number' && Number.isFinite(v)) return { value: v, type: Number, align: 'center' }
+    if (v && typeof v === 'object' && Number.isFinite(v.numero)) return { value: v.numero, type: Number, format: v.formato, align: 'center' }
     const s = String(v ?? '')
     return s === '' ? null : { value: s, type: String }
-  }))
+  }
+  const cuerpo = filas.map((f) => f.map(celda))
+  const texto = (v) => (v && typeof v === 'object' ? String(v.numero ?? '') : String(v ?? ''))
   const columns = cabeceras.map((h, i) => {
-    const largo = Math.max(String(h).length * 0.7, ...filas.map((f) => String(f[i] ?? '').length))
+    const largo = Math.max(String(h).length * 0.7, ...filas.map((f) => texto(f[i]).length))
     return { width: Math.min(45, Math.max(10, Math.ceil(largo) + 2)) }
   })
   return { data: [cab, ...cuerpo], columns }

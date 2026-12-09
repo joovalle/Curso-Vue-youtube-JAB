@@ -30,7 +30,12 @@ Plan gratis de Supabase no hace backups descargables: descarga de vez en cuando 
 ## Actualizar una base ya instalada
 `supabase/migracion_papelera.sql` agrega la papelera (eliminar/restaurar) y el tipo de acción en el historial. Es segura de ejecutar varias veces. Hay que correrla **antes** de publicar la versión de la app que la usa.
 
+`supabase/migracion_asistencia.sql` agrega el módulo **Asistencia y calificaciones** (tablas `cursos`, `estudiantes`, `asistencia`, `evaluaciones`, `notas`). Es segura de ejecutar varias veces y no toca las fichas. Correrla **antes** de publicar la versión de la app que la usa. Las instalaciones nuevas ya la traen al final de `schema.sql`.
+
+## Módulo Asistencia y calificaciones
+Usa el mismo proyecto de Supabase, el mismo login y la misma lista blanca que la matrícula, pero con tablas separadas (sus estudiantes no son los de las fichas). Estudiantes por curso (máx. 40 activos, se cambia en `limite_estudiantes_curso()`), asistencia diaria (P/A/J/T), notas 1.0–7.0 con promedio simple y reportes. Mismas reglas de seguridad: RLS con lista blanca, nadie puede borrar desde la app (los estudiantes se «retiran»), quién guardó cada marca/nota lo sella la base de datos.
+
 ## Pruebas y datos de ejemplo
-- `tests/seguridad.sql`: 38 pruebas automáticas de permisos (anónimo, intruso con sesión, usuario autorizado). Pegar en el SQL Editor; no deja datos (termina en ROLLBACK). Todas deben decir `ok = true`.
+- `tests/seguridad.sql`: 88 pruebas automáticas de permisos (anónimo, intruso con sesión, usuario autorizado). Pegar en el SQL Editor; no deja datos (termina en ROLLBACK). Todas deben decir `ok = true`.
 - `supabase/datos_prueba.sql`: crea 5 fichas ficticias. `supabase/borrar_prueba.sql`: las elimina (y permite borrar una ficha por RUT).
-- `npm test`: pruebas del validador de RUT, del resumen de estados, de las mayúsculas y de la generación del Excel.
+- `npm test`: pruebas del validador de RUT, del resumen de estados, de las mayúsculas, de la generación del Excel y del módulo de notas/asistencia (promedios, lista pegada, fechas).

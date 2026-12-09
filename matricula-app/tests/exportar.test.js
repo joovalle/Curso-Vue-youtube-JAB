@@ -18,3 +18,11 @@ test('el Excel se genera como archivo zip válido (.xlsx) y trata "=..." como te
   const { data } = construirHoja(['A'], [['=1+1']])
   assert.equal(data[1][0].type, String)
 })
+
+test('Excel: los números van como números (con formato) y el texto sigue siendo texto', () => {
+  const { data } = construirHoja(['N°', 'Nota', 'Nombre'], [[1, { numero: 5.5, formato: '0.0' }, '=2+2'], ['', '', 'x']])
+  assert.equal(data[1][0].type, Number); assert.equal(data[1][0].value, 1)
+  assert.equal(data[1][1].type, Number); assert.equal(data[1][1].value, 5.5); assert.equal(data[1][1].format, '0.0')
+  assert.equal(data[1][2].type, String)
+  assert.equal(data[2][0], null)
+})
