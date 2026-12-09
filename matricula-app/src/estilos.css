@@ -186,7 +186,7 @@ html[data-tema=dark] .b-p { background:#10381f; color:#86efac } html[data-tema=d
 .celda-nota { width:4.2rem; text-align:center; padding:.35rem .2rem; font-weight:600 }
 .celda-nota.baja { color:#dc2626 } html[data-tema=dark] .celda-nota.baja { color:#f87171 }
 .celda-nota.mala { outline:2px solid #dc2626; background:#fee2e2; color:#7f1d1d }
-.prom { font-weight:700; text-align:center } .prom.baja { color:#dc2626 } html[data-tema=dark] .prom.baja { color:#f87171 }
+.prom { font-weight:700 } .tabla-notas td.prom { text-align:center } .prom.baja { color:#dc2626 } html[data-tema=dark] .prom.baja { color:#f87171 }
 .tabla-notas th:first-child { text-align:left } .tabla-notas th { text-align:center; vertical-align:bottom } .tabla-notas th small { display:block; font-weight:400; color:var(--muted) }
 .tabla-notas td:first-child, .tabla-notas th:first-child { position:sticky; left:0; background:var(--card); z-index:1 }
 .tabla-notas tfoot td { font-weight:700; border-top:2px solid var(--borde); text-align:center }
