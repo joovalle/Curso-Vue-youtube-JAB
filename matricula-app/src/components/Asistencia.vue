@@ -115,8 +115,8 @@ function cambiarFecha(ev) { const v = ev.target.value; if (/^\d{4}-\d{2}-\d{2}$/
               <td class="num">{{ i + 1 }}</td>
               <td class="nombre">{{ a.nombre }}<span v-if="filaEstado[a.id]" :class="filaEstado[a.id] === 'guardando' ? 'guardando' : 'err-fila'" class="bloque">{{ filaEstado[a.id] === 'guardando' ? 'guardando…' : filaEstado[a.id] }}</span></td>
               <td>
-                <div class="marcas" role="group" :aria-label="`Asistencia de ${a.nombre}`">
-                  <button v-for="o in OPCIONES_ASISTENCIA" :key="o.k" class="marca" :class="[o.clase, { on: marcas[a.id] === o.k }]"
+                <div class="marcas-as" role="group" :aria-label="`Asistencia de ${a.nombre}`">
+                  <button v-for="o in OPCIONES_ASISTENCIA" :key="o.k" class="marca-as" :class="[o.clase, { on: marcas[a.id] === o.k }]"
                     :title="o.t" :aria-pressed="marcas[a.id] === o.k" @click="marcar(a, o.k)">{{ o.corto }}</button>
                 </div>
               </td>

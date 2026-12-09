@@ -90,7 +90,7 @@ async function entrar() {
 .marca { background:linear-gradient(160deg,#16306b,#0f2350); color:#fff; padding:2.5rem 2rem; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:.6rem; position:relative; overflow:hidden; }
 .marca::after { content:""; position:absolute; inset:auto -40px -40px auto; width:180px; height:180px; border-radius:50%; background:#e8a31722; }
 .escudo { width:150px; background:#fff; padding:14px; border-radius:24px; box-shadow:0 12px 30px #0006, 0 0 0 4px #e8a31788; }
-.marca h2 { margin:.6rem 0 0; font-size:1.3rem; line-height:1.25; letter-spacing:.02em }
+.marca h2 { color:#fff; margin:.6rem 0 0; font-size:1.3rem; line-height:1.25; letter-spacing:.02em }
 .lugar { margin:0; color:#e8a317; font-weight:700; letter-spacing:.25em; text-transform:uppercase; font-size:.8rem }
 .sello { margin-top:.8rem; background:#e8a317; color:#1a1a1a; font-weight:700; font-size:.8rem; padding:.3rem .9rem; border-radius:99px }
 .panel { padding:2.5rem 2.2rem; display:flex; flex-direction:column; gap:1rem; justify-content:center }
